@@ -5,12 +5,12 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const CreditsContext = createContext(null);
 
-// Credit costs for different features
+// Credit costs for different features - ALL FREE!
 export const CREDIT_COSTS = {
-  app_generation: 10,
-  image_generation: 5,
-  video_generation: 25,
-  template_use: 2,
+  app_generation: 0,
+  image_generation: 0,
+  video_generation: 0,
+  template_use: 0,
 };
 
 export const CreditsProvider = ({ children }) => {
