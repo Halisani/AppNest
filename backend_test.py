@@ -311,15 +311,18 @@ class CreditsSystemAPITester:
             return False
 
 def main():
-    print("🚀 Starting Video Generator API Testing...")
+    print("🚀 Starting Credits System API Testing...")
     print("=" * 50)
     
-    tester = VideoGeneratorAPITester()
+    tester = CreditsSystemAPITester()
     
     # Run tests
     tests = [
         tester.test_health_endpoint,
-        tester.test_root_endpoint, 
+        tester.test_root_endpoint,
+        tester.test_credits_endpoint_exists,
+        tester.test_credits_use_endpoint_exists,
+        tester.test_auth_me_endpoint_exists,
         tester.test_templates_endpoint,
         tester.test_image_accessibility,
         tester.test_video_generation_endpoint_exists
