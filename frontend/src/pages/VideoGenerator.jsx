@@ -1,11 +1,11 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Sparkles, ArrowLeft, Upload, Play, Pause, Download, Share2, 
   Wand2, Clock, Zap, Globe, Film, Image, ChevronRight, 
   Camera, Video, Layers, Star, Check, Crown, RefreshCw,
-  MousePointer, Type, Palette, Volume2, Settings
+  MousePointer, Type, Palette, Volume2, Settings, AlertCircle
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Textarea } from "../components/ui/textarea";
@@ -15,33 +15,52 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const VideoGenerator = ({ user }) => {
   const navigate = useNavigate();
+  const videoRef = useRef(null);
   const [uploadedImage, setUploadedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+  const [imageBase64, setImageBase64] = useState(null);
   const [prompt, setPrompt] = useState("");
-  const [duration, setDuration] = useState(5);
+  const [duration, setDuration] = useState(12); // Max duration for best quality
+  const [size, setSize] = useState("1792x1024"); // Cinematic widescreen
+  const [model, setModel] = useState("sora-2"); // Best model
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedVideo, setGeneratedVideo] = useState(null);
+  const [videoUrl, setVideoUrl] = useState(null);
   const [generationProgress, setGenerationProgress] = useState(0);
-  const [activeTab, setActiveTab] = useState("create");
+  const [generationStatus, setGenerationStatus] = useState("");
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
 
-  // Demo credits
-  const [credits, setCredits] = useState({ used: 2, total: 5, resetTime: "12h 34m" });
+  // Credits system
+  const [credits, setCredits] = useState({ used: 0, total: 5, resetTime: "12h 34m" });
 
   const features = [
-    { icon: <Globe className="w-5 h-5" />, title: "Browser-Based", desc: "No downloads or installations" },
-    { icon: <Clock className="w-5 h-5" />, title: "Fast Generation", desc: "Under 2 minutes" },
-    { icon: <Film className="w-5 h-5" />, title: "Cinematic Quality", desc: "Realistic physics & motion" },
-    { icon: <Zap className="w-5 h-5" />, title: "Free Daily Credits", desc: "5 free videos per day" },
+    { icon: <Globe className="w-5 h-5" />, title: "Browser-Based", desc: "No downloads needed" },
+    { icon: <Clock className="w-5 h-5" />, title: "Fast Generation", desc: "2-5 minutes" },
+    { icon: <Film className="w-5 h-5" />, title: "Sora 2 Quality", desc: "Industry-leading AI" },
+    { icon: <Zap className="w-5 h-5" />, title: "Up to 12s Videos", desc: "Cinematic results" },
+  ];
+
+  const sizeOptions = [
+    { value: "1792x1024", label: "Cinematic (16:9)", desc: "Best for YouTube/films" },
+    { value: "1280x720", label: "HD Standard", desc: "Fast generation" },
+    { value: "1024x1024", label: "Square", desc: "Instagram posts" },
+    { value: "1024x1792", label: "Portrait (9:16)", desc: "TikTok/Reels" },
+  ];
+
+  const durationOptions = [
+    { value: 4, label: "4 seconds", desc: "Quick clips" },
+    { value: 8, label: "8 seconds", desc: "Standard length" },
+    { value: 12, label: "12 seconds", desc: "Maximum quality" },
   ];
 
   const promptSuggestions = [
-    "Camera slowly zooms in while subject looks at viewer",
-    "Gentle breeze moves hair and clothes, subtle head turn",
-    "Cinematic dolly shot with shallow depth of field",
-    "Subject walks forward confidently, professional lighting",
-    "Slow motion with particle effects and lens flare",
-    "360° rotating camera around the subject"
+    "Camera slowly zooms in while subject looks at viewer with cinematic lighting",
+    "Gentle breeze moves elements naturally, subtle camera movement, professional film quality",
+    "Cinematic dolly shot with shallow depth of field and lens flare effects",
+    "Dynamic motion with realistic physics, smooth camera tracking, 4K quality",
+    "Slow motion with particle effects, volumetric lighting, and professional color grading",
+    "Epic reveal shot with dramatic lighting and atmospheric effects"
   ];
 
   const handleImageUpload = useCallback((e) => {
@@ -56,6 +75,9 @@ const VideoGenerator = ({ user }) => {
       reader.onloadend = () => {
         setUploadedImage(file);
         setImagePreview(reader.result);
+        // Extract base64 data (remove data:image/xxx;base64, prefix)
+        const base64Data = reader.result.split(',')[1];
+        setImageBase64(base64Data);
         toast.success("Image uploaded successfully!");
       };
       reader.readAsDataURL(file);
@@ -70,6 +92,8 @@ const VideoGenerator = ({ user }) => {
       reader.onloadend = () => {
         setUploadedImage(file);
         setImagePreview(reader.result);
+        const base64Data = reader.result.split(',')[1];
+        setImageBase64(base64Data);
         toast.success("Image uploaded successfully!");
       };
       reader.readAsDataURL(file);
@@ -81,50 +105,138 @@ const VideoGenerator = ({ user }) => {
   };
 
   const generateVideo = async () => {
-    if (!uploadedImage) {
-      toast.error("Please upload an image first");
-      return;
-    }
     if (!prompt.trim()) {
-      toast.error("Please describe the motion you want");
-      return;
-    }
-    if (credits.used >= credits.total) {
-      setShowUpgradeModal(true);
+      toast.error("Please describe the video you want to create");
       return;
     }
 
     setIsGenerating(true);
     setGenerationProgress(0);
+    setGenerationStatus("Initializing Sora 2...");
+    setGeneratedVideo(null);
+    setVideoUrl(null);
 
-    // Simulate video generation progress
-    const interval = setInterval(() => {
+    // Progress simulation (actual generation happens server-side)
+    const progressInterval = setInterval(() => {
       setGenerationProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          return 100;
-        }
-        return prev + Math.random() * 15;
+        if (prev >= 95) return prev;
+        const increment = Math.random() * 8;
+        return Math.min(prev + increment, 95);
       });
-    }, 500);
+    }, 3000);
 
-    // Simulate generation time (demo)
-    setTimeout(() => {
-      clearInterval(interval);
-      setGenerationProgress(100);
+    const statusMessages = [
+      "Initializing Sora 2...",
+      "Analyzing prompt for cinematic quality...",
+      "Generating motion paths...",
+      "Rendering video frames...",
+      "Applying realistic physics...",
+      "Finalizing cinematic output..."
+    ];
+
+    let statusIndex = 0;
+    const statusInterval = setInterval(() => {
+      statusIndex = (statusIndex + 1) % statusMessages.length;
+      setGenerationStatus(statusMessages[statusIndex]);
+    }, 15000);
+
+    try {
+      const response = await fetch(`${API}/ai/generate-video`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          prompt: prompt,
+          image_base64: imageBase64 || null,
+          duration: duration,
+          size: size,
+          model: model
+        }),
+      });
+
+      clearInterval(progressInterval);
+      clearInterval(statusInterval);
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || "Video generation failed");
+      }
+
+      const data = await response.json();
+      
+      if (data.success && data.video_base64) {
+        setGenerationProgress(100);
+        setGenerationStatus("Video ready!");
+        
+        // Create blob URL from base64
+        const videoBlob = base64ToBlob(data.video_base64, "video/mp4");
+        const url = URL.createObjectURL(videoBlob);
+        setVideoUrl(url);
+        setGeneratedVideo(data);
+        setCredits(prev => ({ ...prev, used: prev.used + 1 }));
+        
+        toast.success("🎬 Video generated successfully with Sora 2!");
+      } else {
+        throw new Error("No video data received");
+      }
+    } catch (error) {
+      clearInterval(progressInterval);
+      clearInterval(statusInterval);
+      setGenerationProgress(0);
+      setGenerationStatus("");
+      console.error("Video generation error:", error);
+      toast.error(error.message || "Failed to generate video");
+    } finally {
       setIsGenerating(false);
-      setGeneratedVideo("demo");
-      setCredits(prev => ({ ...prev, used: prev.used + 1 }));
-      toast.success("Video generated successfully!");
-    }, 4000);
+    }
+  };
+
+  // Convert base64 to Blob
+  const base64ToBlob = (base64, mimeType) => {
+    const byteCharacters = atob(base64);
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+      byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    return new Blob([byteArray], { type: mimeType });
+  };
+
+  const downloadVideo = () => {
+    if (videoUrl) {
+      const a = document.createElement('a');
+      a.href = videoUrl;
+      a.download = `sora2_video_${Date.now()}.mp4`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast.success("Video downloading...");
+    }
+  };
+
+  const togglePlayPause = () => {
+    if (videoRef.current) {
+      if (isPlaying) {
+        videoRef.current.pause();
+      } else {
+        videoRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
   };
 
   const resetGenerator = () => {
     setUploadedImage(null);
     setImagePreview(null);
+    setImageBase64(null);
     setPrompt("");
     setGeneratedVideo(null);
+    setVideoUrl(null);
     setGenerationProgress(0);
+    setGenerationStatus("");
+    setIsPlaying(false);
   };
 
   return (
@@ -148,8 +260,13 @@ const VideoGenerator = ({ user }) => {
                 <Video className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="font-heading text-xl sm:text-2xl font-bold text-white">AI Video Studio</h1>
-                <p className="text-xs text-white/50 hidden sm:block">Transform images into cinematic videos</p>
+                <h1 className="font-heading text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+                  AI Video Studio
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-gradient-to-r from-rose-500 to-orange-500 text-white font-bold">
+                    SORA 2
+                  </span>
+                </h1>
+                <p className="text-xs text-white/50 hidden sm:block">Powered by OpenAI's Sora 2 • Industry-leading quality</p>
               </div>
             </div>
           </div>
@@ -181,15 +298,15 @@ const VideoGenerator = ({ user }) => {
         >
           <div className="inline-flex items-center gap-2 glass px-4 py-2 rounded-full mb-4">
             <Sparkles className="w-4 h-4 text-neon-cyan" />
-            <span className="text-sm text-white/70">Powered by Advanced AI</span>
+            <span className="text-sm text-white/70">Powered by OpenAI Sora 2</span>
           </div>
           <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
-            Turn Still Images Into
-            <span className="block neon-text">Cinematic Videos</span>
+            Create Cinematic Videos
+            <span className="block neon-text">With AI Magic</span>
           </h2>
           <p className="text-white/60 max-w-2xl mx-auto text-sm sm:text-base">
-            Upload any image, describe the motion you want, and watch AI bring it to life 
-            with realistic physics and cinematic quality in under 2 minutes.
+            Transform your ideas into stunning videos with realistic motion, cinematic lighting, 
+            and professional quality. Up to 12 seconds of pure AI-generated cinematic content.
           </p>
         </motion.div>
 
@@ -211,24 +328,25 @@ const VideoGenerator = ({ user }) => {
 
         {/* Main Generator Interface */}
         <div className="grid lg:grid-cols-2 gap-6 lg:gap-8">
-          {/* Left Panel - Upload & Settings */}
+          {/* Left Panel - Settings */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             className="space-y-6"
           >
-            {/* Upload Area */}
+            {/* Optional Image Upload */}
             <div className="glass-card rounded-2xl p-6">
-              <h3 className="font-heading text-lg font-bold text-white mb-4 flex items-center gap-2">
+              <h3 className="font-heading text-lg font-bold text-white mb-2 flex items-center gap-2">
                 <Image className="w-5 h-5 text-neon-purple" />
-                Upload Your Image
+                Reference Image (Optional)
               </h3>
+              <p className="text-sm text-white/50 mb-4">Upload an image to guide the video style</p>
               
               {!imagePreview ? (
                 <div
                   onDrop={handleDrop}
                   onDragOver={handleDragOver}
-                  className="relative border-2 border-dashed border-white/10 rounded-2xl p-8 text-center hover:border-neon-cyan/50 transition-colors cursor-pointer group"
+                  className="relative border-2 border-dashed border-white/10 rounded-2xl p-6 text-center hover:border-neon-cyan/50 transition-colors cursor-pointer group"
                 >
                   <input
                     type="file"
@@ -239,77 +357,44 @@ const VideoGenerator = ({ user }) => {
                   <motion.div
                     animate={{ y: [0, -5, 0] }}
                     transition={{ duration: 2, repeat: Infinity }}
-                    className="w-16 h-16 rounded-2xl bg-gradient-to-br from-neon-purple/20 to-neon-cyan/20 flex items-center justify-center mx-auto mb-4 group-hover:from-neon-purple/30 group-hover:to-neon-cyan/30 transition-colors"
+                    className="w-14 h-14 rounded-2xl bg-gradient-to-br from-neon-purple/20 to-neon-cyan/20 flex items-center justify-center mx-auto mb-3"
                   >
-                    <Upload className="w-8 h-8 text-neon-purple" />
+                    <Upload className="w-7 h-7 text-neon-purple" />
                   </motion.div>
-                  <p className="text-white font-medium mb-2">Drag & drop your image here</p>
-                  <p className="text-white/50 text-sm">or click to browse • PNG, JPG up to 10MB</p>
-                  
-                  {/* Visual hints */}
-                  <div className="flex justify-center gap-4 mt-6">
-                    <div className="text-center">
-                      <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mx-auto mb-2">
-                        <Camera className="w-6 h-6 text-white/30" />
-                      </div>
-                      <span className="text-xs text-white/30">Photos</span>
-                    </div>
-                    <div className="text-center">
-                      <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mx-auto mb-2">
-                        <Palette className="w-6 h-6 text-white/30" />
-                      </div>
-                      <span className="text-xs text-white/30">AI Art</span>
-                    </div>
-                    <div className="text-center">
-                      <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mx-auto mb-2">
-                        <Layers className="w-6 h-6 text-white/30" />
-                      </div>
-                      <span className="text-xs text-white/30">Designs</span>
-                    </div>
-                  </div>
+                  <p className="text-white font-medium mb-1">Drag & drop or click</p>
+                  <p className="text-white/50 text-xs">PNG, JPG up to 10MB</p>
                 </div>
               ) : (
                 <div className="relative rounded-2xl overflow-hidden">
                   <img 
                     src={imagePreview} 
                     alt="Uploaded" 
-                    className="w-full h-64 object-cover"
+                    className="w-full h-40 object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-dark-900/80 to-transparent" />
                   <button
-                    onClick={resetGenerator}
-                    className="absolute top-4 right-4 glass p-2 rounded-xl hover:bg-white/10 transition-colors"
+                    onClick={() => { setUploadedImage(null); setImagePreview(null); setImageBase64(null); }}
+                    className="absolute top-2 right-2 glass p-2 rounded-xl hover:bg-white/10 transition-colors"
                   >
-                    <RefreshCw className="w-5 h-5 text-white" />
+                    <RefreshCw className="w-4 h-4 text-white" />
                   </button>
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                    <span className="text-sm text-white/70">
-                      {uploadedImage?.name}
-                    </span>
-                    <div className="flex items-center gap-1 text-neon-green">
-                      <Check className="w-4 h-4" />
-                      <span className="text-sm">Ready</span>
-                    </div>
-                  </div>
                 </div>
               )}
             </div>
 
-            {/* Motion Prompt */}
+            {/* Prompt */}
             <div className="glass-card rounded-2xl p-6">
               <h3 className="font-heading text-lg font-bold text-white mb-4 flex items-center gap-2">
                 <Wand2 className="w-5 h-5 text-neon-cyan" />
-                Describe the Motion
+                Describe Your Video
               </h3>
               
               <Textarea
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
-                placeholder="Example: Camera slowly pushes in while subject gently turns head, soft breeze moves hair, cinematic lighting with lens flare..."
+                placeholder="Describe the scene, motion, camera movement, lighting... Example: A majestic eagle soaring through misty mountains at golden hour, cinematic camera tracking, volumetric fog, 4K quality"
                 className="input-glass min-h-[120px] mb-4"
               />
               
-              {/* Prompt suggestions */}
               <div className="space-y-2">
                 <p className="text-xs text-white/50 mb-2">Quick suggestions:</p>
                 <div className="flex flex-wrap gap-2">
@@ -319,45 +404,92 @@ const VideoGenerator = ({ user }) => {
                       onClick={() => setPrompt(suggestion)}
                       className="text-xs glass px-3 py-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-colors"
                     >
-                      {suggestion.slice(0, 35)}...
+                      {suggestion.slice(0, 40)}...
                     </button>
                   ))}
                 </div>
               </div>
             </div>
 
-            {/* Duration & Settings */}
+            {/* Video Settings */}
             <div className="glass-card rounded-2xl p-6">
               <h3 className="font-heading text-lg font-bold text-white mb-4 flex items-center gap-2">
                 <Settings className="w-5 h-5 text-neon-purple" />
                 Video Settings
               </h3>
               
-              <div className="space-y-4">
+              <div className="space-y-5">
+                {/* Duration */}
                 <div>
-                  <label className="text-sm text-white/70 mb-2 block">Duration: {duration} seconds</label>
-                  <input
-                    type="range"
-                    min="5"
-                    max="10"
-                    value={duration}
-                    onChange={(e) => setDuration(Number(e.target.value))}
-                    className="w-full h-2 bg-white/10 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-gradient-to-r [&::-webkit-slider-thumb]:from-neon-purple [&::-webkit-slider-thumb]:to-neon-cyan"
-                  />
-                  <div className="flex justify-between text-xs text-white/40 mt-1">
-                    <span>5s</span>
-                    <span>10s</span>
+                  <label className="text-sm text-white/70 mb-3 block">Duration</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {durationOptions.map((opt) => (
+                      <button
+                        key={opt.value}
+                        onClick={() => setDuration(opt.value)}
+                        className={`p-3 rounded-xl text-center transition-all ${
+                          duration === opt.value
+                            ? "bg-gradient-to-r from-neon-purple to-neon-cyan text-white shadow-glow-purple"
+                            : "glass text-white/70 hover:text-white"
+                        }`}
+                      >
+                        <p className="font-bold text-sm">{opt.label}</p>
+                        <p className="text-xs opacity-70">{opt.desc}</p>
+                      </button>
+                    ))}
                   </div>
                 </div>
-                
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="glass p-3 rounded-xl">
-                    <p className="text-xs text-white/50 mb-1">Quality</p>
-                    <p className="text-sm text-white font-medium">1080p HD</p>
+
+                {/* Size/Aspect Ratio */}
+                <div>
+                  <label className="text-sm text-white/70 mb-3 block">Aspect Ratio</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {sizeOptions.map((opt) => (
+                      <button
+                        key={opt.value}
+                        onClick={() => setSize(opt.value)}
+                        className={`p-3 rounded-xl text-left transition-all ${
+                          size === opt.value
+                            ? "bg-gradient-to-r from-neon-purple to-neon-cyan text-white shadow-glow-purple"
+                            : "glass text-white/70 hover:text-white"
+                        }`}
+                      >
+                        <p className="font-bold text-sm">{opt.label}</p>
+                        <p className="text-xs opacity-70">{opt.desc}</p>
+                      </button>
+                    ))}
                   </div>
-                  <div className="glass p-3 rounded-xl">
-                    <p className="text-xs text-white/50 mb-1">Frame Rate</p>
-                    <p className="text-sm text-white font-medium">24 FPS</p>
+                </div>
+
+                {/* Model Selection */}
+                <div>
+                  <label className="text-sm text-white/70 mb-3 block">Quality Model</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() => setModel("sora-2")}
+                      className={`p-3 rounded-xl text-left transition-all ${
+                        model === "sora-2"
+                          ? "bg-gradient-to-r from-neon-purple to-neon-cyan text-white shadow-glow-purple"
+                          : "glass text-white/70 hover:text-white"
+                      }`}
+                    >
+                      <p className="font-bold text-sm">Sora 2</p>
+                      <p className="text-xs opacity-70">Fast & quality</p>
+                    </button>
+                    <button
+                      onClick={() => setModel("sora-2-pro")}
+                      className={`p-3 rounded-xl text-left transition-all relative ${
+                        model === "sora-2-pro"
+                          ? "bg-gradient-to-r from-neon-purple to-neon-cyan text-white shadow-glow-purple"
+                          : "glass text-white/70 hover:text-white"
+                      }`}
+                    >
+                      <span className="absolute -top-1 -right-1 text-[8px] px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold">
+                        PRO
+                      </span>
+                      <p className="font-bold text-sm">Sora 2 Pro</p>
+                      <p className="text-xs opacity-70">Maximum quality</p>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -366,22 +498,38 @@ const VideoGenerator = ({ user }) => {
             {/* Generate Button */}
             <Button
               onClick={generateVideo}
-              disabled={isGenerating || !uploadedImage}
+              disabled={isGenerating || !prompt.trim()}
               className="w-full btn-neon text-white py-6 text-lg font-bold"
             >
               {isGenerating ? (
                 <span className="flex items-center gap-3">
                   <div className="spinner-neon h-5 w-5 border-2"></div>
-                  Generating... {Math.round(generationProgress)}%
+                  {generationStatus || "Generating..."}
                 </span>
               ) : (
                 <span className="flex items-center gap-2">
                   <Sparkles className="w-5 h-5" />
-                  Generate Video
-                  <span className="text-sm opacity-70">({credits.total - credits.used} credits left)</span>
+                  Generate Video with Sora 2
                 </span>
               )}
             </Button>
+
+            {isGenerating && (
+              <div className="glass p-4 rounded-xl">
+                <div className="flex items-center gap-2 mb-2">
+                  <AlertCircle className="w-4 h-4 text-neon-yellow" />
+                  <span className="text-sm text-white/70">Generation takes 2-5 minutes</span>
+                </div>
+                <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+                  <motion.div
+                    className="h-full bg-gradient-to-r from-neon-purple to-neon-cyan"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${generationProgress}%` }}
+                  />
+                </div>
+                <p className="text-xs text-white/50 mt-2 text-center">{Math.round(generationProgress)}% complete</p>
+              </div>
+            )}
           </motion.div>
 
           {/* Right Panel - Preview */}
@@ -394,11 +542,11 @@ const VideoGenerator = ({ user }) => {
             <div className="glass-card rounded-2xl p-6">
               <h3 className="font-heading text-lg font-bold text-white mb-4 flex items-center gap-2">
                 <Film className="w-5 h-5 text-neon-cyan" />
-                Preview
+                Video Preview
               </h3>
               
               <div className="relative aspect-video rounded-2xl overflow-hidden bg-dark-800">
-                {!imagePreview && !generatedVideo ? (
+                {!videoUrl && !isGenerating ? (
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <motion.div
                       animate={{ 
@@ -411,85 +559,47 @@ const VideoGenerator = ({ user }) => {
                       <Video className="w-12 h-12 text-white/20" />
                     </motion.div>
                     <p className="text-white/30 text-sm">Your video will appear here</p>
+                    <p className="text-white/20 text-xs mt-1">Powered by Sora 2</p>
                   </div>
-                ) : generatedVideo ? (
+                ) : videoUrl ? (
                   <div className="relative w-full h-full">
-                    {/* Simulated video player with animated preview */}
-                    <div className="absolute inset-0">
-                      <img 
-                        src={imagePreview} 
-                        alt="Video preview" 
-                        className="w-full h-full object-cover"
-                      />
-                      {/* Animated overlay to simulate video */}
-                      <motion.div
-                        animate={{ 
-                          background: [
-                            "linear-gradient(45deg, rgba(109,40,217,0.1) 0%, transparent 50%)",
-                            "linear-gradient(90deg, rgba(14,116,144,0.1) 0%, transparent 50%)",
-                            "linear-gradient(135deg, rgba(109,40,217,0.1) 0%, transparent 50%)",
-                          ]
-                        }}
-                        transition={{ duration: 3, repeat: Infinity }}
-                        className="absolute inset-0"
-                      />
-                      {/* Play button overlay */}
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <motion.button
-                          whileHover={{ scale: 1.1 }}
-                          whileTap={{ scale: 0.95 }}
-                          className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center"
-                        >
-                          <Play className="w-8 h-8 text-white ml-1" />
-                        </motion.button>
-                      </div>
+                    <video
+                      ref={videoRef}
+                      src={videoUrl}
+                      className="w-full h-full object-contain bg-black"
+                      loop
+                      playsInline
+                      onPlay={() => setIsPlaying(true)}
+                      onPause={() => setIsPlaying(false)}
+                    />
+                    
+                    {/* Play/Pause overlay */}
+                    <div 
+                      className="absolute inset-0 flex items-center justify-center cursor-pointer"
+                      onClick={togglePlayPause}
+                    >
+                      <AnimatePresence>
+                        {!isPlaying && (
+                          <motion.button
+                            initial={{ scale: 0.8, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.8, opacity: 0 }}
+                            className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/30 transition-colors"
+                          >
+                            <Play className="w-8 h-8 text-white ml-1" />
+                          </motion.button>
+                        )}
+                      </AnimatePresence>
                     </div>
                     
-                    {/* Video controls */}
-                    <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent">
-                      <div className="flex items-center gap-3">
-                        <button className="text-white hover:text-neon-cyan transition-colors">
-                          <Play className="w-5 h-5" />
-                        </button>
-                        <div className="flex-1 h-1 bg-white/20 rounded-full overflow-hidden">
-                          <motion.div
-                            animate={{ width: ["0%", "100%"] }}
-                            transition={{ duration: duration, repeat: Infinity }}
-                            className="h-full bg-gradient-to-r from-neon-purple to-neon-cyan"
-                          />
-                        </div>
-                        <span className="text-xs text-white/70">0:{duration.toString().padStart(2, '0')}</span>
-                        <button className="text-white hover:text-neon-cyan transition-colors">
-                          <Volume2 className="w-5 h-5" />
-                        </button>
-                      </div>
-                    </div>
-                    
-                    {/* Success badge */}
+                    {/* Video info badge */}
                     <div className="absolute top-4 left-4 glass px-3 py-1.5 rounded-full flex items-center gap-2">
                       <div className="w-2 h-2 rounded-full bg-neon-green animate-pulse" />
-                      <span className="text-xs text-white font-medium">Generated</span>
+                      <span className="text-xs text-white font-medium">Sora 2 • {duration}s • {size}</span>
                     </div>
                   </div>
                 ) : (
-                  <div className="relative w-full h-full">
-                    <img 
-                      src={imagePreview} 
-                      alt="Preview" 
-                      className="w-full h-full object-cover opacity-50"
-                    />
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="text-center">
-                        <Image className="w-12 h-12 text-white/30 mx-auto mb-2" />
-                        <p className="text-white/50 text-sm">Image ready for transformation</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-                
-                {/* Generation progress overlay */}
-                {isGenerating && (
-                  <div className="absolute inset-0 bg-dark-900/90 flex flex-col items-center justify-center">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <div className="relative w-32 h-32 mb-6">
                       <svg className="w-full h-full -rotate-90">
                         <circle
@@ -522,106 +632,73 @@ const VideoGenerator = ({ user }) => {
                         <span className="text-2xl font-bold text-white">{Math.round(generationProgress)}%</span>
                       </div>
                     </div>
-                    <p className="text-white font-medium mb-2">Creating your video...</p>
-                    <p className="text-white/50 text-sm">Applying realistic motion & physics</p>
+                    <p className="text-white font-medium mb-2">{generationStatus}</p>
+                    <p className="text-white/50 text-sm">Using Sora 2 {model === "sora-2-pro" ? "Pro" : ""}</p>
                   </div>
                 )}
               </div>
               
               {/* Action buttons */}
-              {generatedVideo && (
+              {videoUrl && (
                 <div className="flex gap-3 mt-4">
-                  <Button className="flex-1 btn-glass text-white">
+                  <Button onClick={downloadVideo} className="flex-1 btn-glass text-white">
                     <Download className="w-4 h-4 mr-2" />
                     Download MP4
                   </Button>
-                  <Button className="flex-1 btn-neon text-white">
-                    <Share2 className="w-4 h-4 mr-2" />
-                    Share
+                  <Button onClick={resetGenerator} className="flex-1 btn-neon text-white">
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Create New
                   </Button>
                 </div>
               )}
             </div>
 
-            {/* Transformation Showcase */}
+            {/* Sora 2 Info */}
             <div className="glass-card rounded-2xl p-6">
-              <h3 className="font-heading text-lg font-bold text-white mb-4">
-                The Magic of AI Video
+              <h3 className="font-heading text-lg font-bold text-white mb-4 flex items-center gap-2">
+                <Star className="w-5 h-5 text-neon-yellow" />
+                About Sora 2
               </h3>
-              
-              <div className="grid grid-cols-3 gap-4">
-                <div className="text-center">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-neon-purple/20 to-transparent flex items-center justify-center mx-auto mb-2">
-                    <Image className="w-8 h-8 text-neon-purple" />
-                  </div>
-                  <p className="text-xs text-white/70">Upload Image</p>
+              <p className="text-white/60 text-sm mb-4">
+                Sora 2 is OpenAI's state-of-the-art video generation model, capable of creating 
+                realistic and imaginative scenes from text descriptions with industry-leading quality.
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="glass p-3 rounded-xl">
+                  <p className="text-xs text-white/50 mb-1">Resolution</p>
+                  <p className="text-sm text-white font-medium">Up to 1792x1024</p>
                 </div>
-                <div className="text-center relative">
-                  <motion.div
-                    animate={{ x: [-5, 5, -5] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
-                    className="absolute top-1/2 left-0 right-0 -translate-y-1/2"
-                  >
-                    <ChevronRight className="w-6 h-6 text-neon-cyan mx-auto" />
-                  </motion.div>
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-neon-cyan/20 to-transparent flex items-center justify-center mx-auto mb-2">
-                    <Wand2 className="w-8 h-8 text-neon-cyan" />
-                  </div>
-                  <p className="text-xs text-white/70">AI Magic</p>
+                <div className="glass p-3 rounded-xl">
+                  <p className="text-xs text-white/50 mb-1">Duration</p>
+                  <p className="text-sm text-white font-medium">Up to 12 seconds</p>
                 </div>
-                <div className="text-center">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-neon-green/20 to-transparent flex items-center justify-center mx-auto mb-2">
-                    <Video className="w-8 h-8 text-neon-green" />
-                  </div>
-                  <p className="text-xs text-white/70">Get Video</p>
+                <div className="glass p-3 rounded-xl">
+                  <p className="text-xs text-white/50 mb-1">Quality</p>
+                  <p className="text-sm text-white font-medium">Cinematic 4K</p>
+                </div>
+                <div className="glass p-3 rounded-xl">
+                  <p className="text-xs text-white/50 mb-1">Physics</p>
+                  <p className="text-sm text-white font-medium">Realistic</p>
                 </div>
               </div>
             </div>
 
-            {/* Social Media Optimized */}
+            {/* Social Media */}
             <div className="glass-card rounded-2xl p-6">
-              <h3 className="font-heading text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <Star className="w-5 h-5 text-neon-yellow" />
-                Optimized for Social Media
+              <h3 className="font-heading text-lg font-bold text-white mb-4">
+                Perfect For
               </h3>
-              
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {["TikTok", "Instagram", "YouTube", "Twitter"].map((platform) => (
                   <div key={platform} className="glass p-3 rounded-xl text-center">
                     <p className="text-sm text-white font-medium">{platform}</p>
-                    <p className="text-xs text-white/50">Ready</p>
+                    <p className="text-xs text-neon-green">Ready</p>
                   </div>
                 ))}
               </div>
             </div>
           </motion.div>
         </div>
-
-        {/* Bottom CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="mt-12 text-center"
-        >
-          <div className="glass-card rounded-2xl p-8 max-w-2xl mx-auto">
-            <h3 className="font-heading text-2xl font-bold text-white mb-4">
-              Ready to Create Amazing Videos?
-            </h3>
-            <p className="text-white/60 mb-6">
-              Start with 5 free credits daily. Upgrade for unlimited access and premium features.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button onClick={() => setShowUpgradeModal(true)} className="btn-neon text-white px-8">
-                <Crown className="w-5 h-5 mr-2" />
-                Upgrade to Pro
-              </Button>
-              <Button variant="outline" className="btn-glass text-white px-8">
-                View Pricing
-              </Button>
-            </div>
-          </div>
-        </motion.div>
       </main>
 
       {/* Upgrade Modal */}
@@ -646,16 +723,16 @@ const VideoGenerator = ({ user }) => {
                   <Crown className="w-8 h-8 text-white" />
                 </div>
                 <h3 className="font-heading text-2xl font-bold text-white mb-2">Upgrade to Pro</h3>
-                <p className="text-white/60">Unlock unlimited video generation</p>
+                <p className="text-white/60">Unlock unlimited Sora 2 Pro video generation</p>
               </div>
               
               <div className="space-y-3 mb-6">
                 {[
                   "Unlimited video generations",
-                  "Up to 30 second videos",
+                  "Sora 2 Pro model access",
+                  "Extended 20+ second videos",
                   "4K resolution export",
                   "Priority processing",
-                  "No watermark",
                   "Commercial license"
                 ].map((feature) => (
                   <div key={feature} className="flex items-center gap-3">
@@ -669,15 +746,12 @@ const VideoGenerator = ({ user }) => {
               
               <div className="glass p-4 rounded-xl mb-6 text-center">
                 <p className="text-white/50 text-sm">Starting at</p>
-                <p className="text-3xl font-bold text-white">$19<span className="text-lg text-white/50">/month</span></p>
+                <p className="text-3xl font-bold text-white">$29<span className="text-lg text-white/50">/month</span></p>
               </div>
               
-              <Button className="w-full btn-neon text-white py-4">
+              <Button className="w-full btn-neon text-white py-4" onClick={() => setShowUpgradeModal(false)}>
                 Start Free Trial
               </Button>
-              <p className="text-center text-xs text-white/40 mt-4">
-                Credits reset in {credits.resetTime}
-              </p>
             </motion.div>
           </motion.div>
         )}
