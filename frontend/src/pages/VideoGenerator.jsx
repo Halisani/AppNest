@@ -38,7 +38,7 @@ const VideoGenerator = ({ user }) => {
     { icon: <Globe className="w-5 h-5" />, title: "Browser-Based", desc: "No downloads needed" },
     { icon: <Clock className="w-5 h-5" />, title: "Fast Generation", desc: "2-5 minutes" },
     { icon: <Film className="w-5 h-5" />, title: "Sora 2 Quality", desc: "Industry-leading AI" },
-    { icon: <Zap className="w-5 h-5" />, title: "Up to 12s Videos", desc: "Cinematic results" },
+    { icon: <Zap className="w-5 h-5" />, title: "1000 Free Credits", desc: "Generous free tier" },
   ];
 
   const sizeOptions = [
