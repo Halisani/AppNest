@@ -101,13 +101,18 @@ const SortableComponent = ({ comp, index, theme, onRemove, onEdit, isSelected, o
 
 // Component Editor Panel
 const ComponentEditor = ({ component, onUpdate, onClose }) => {
-  const [props, setProps] = useState(component?.props || {});
+  // Initialize props from component, memoize to avoid re-renders
+  const initialProps = component?.props || {};
+  const [props, setProps] = useState(initialProps);
 
-  useEffect(() => {
-    if (component) {
-      setProps(component.props);
-    }
-  }, [component]);
+  // Update local props when component changes (using key prop reset or direct check)
+  const componentId = component?.id;
+  const componentProps = component?.props;
+  
+  // Reset props when component changes
+  if (componentId && componentProps && props !== componentProps && JSON.stringify(props) !== JSON.stringify(componentProps)) {
+    setProps(componentProps);
+  }
 
   const handleChange = (key, value) => {
     const newProps = { ...props, [key]: value };
