@@ -280,18 +280,14 @@ const VideoGenerator = ({ user }) => {
                     SORA 2
                   </span>
                 </h1>
-                <p className="text-xs text-white/50 hidden sm:block">Powered by OpenAI Sora 2 • Industry-leading quality</p>
+                <p className="text-xs text-white/50 hidden sm:block">Powered by OpenAI Sora 2 • {CREDIT_COSTS.video_generation} credits per video</p>
               </div>
             </div>
           </div>
           
           {/* Credits display */}
           <div className="flex items-center gap-3">
-            <div className="glass px-4 py-2 rounded-xl flex items-center gap-2">
-              <Zap className="w-4 h-4 text-neon-yellow" />
-              <span className="text-sm font-bold text-white">{credits.total - credits.used}</span>
-              <span className="text-xs text-white/50">credits</span>
-            </div>
+            <CreditsDisplay />
             <Button
               onClick={() => setShowUpgradeModal(true)}
               className="hidden sm:flex btn-neon text-white text-sm"
