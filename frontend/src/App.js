@@ -140,6 +140,11 @@ function AppRouter() {
           {({ user }) => <ImageGenerator user={user} />}
         </ProtectedRoute>
       } />
+      <Route path="/video-generator" element={
+        <ProtectedRoute>
+          {({ user }) => <VideoGenerator user={user} />}
+        </ProtectedRoute>
+      } />
       <Route path="/profile" element={
         <ProtectedRoute>
           {({ user }) => <Profile user={user} />}
