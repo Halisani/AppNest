@@ -225,7 +225,8 @@ def main():
         tester.test_health_endpoint,
         tester.test_root_endpoint, 
         tester.test_templates_endpoint,
-        tester.test_image_accessibility
+        tester.test_image_accessibility,
+        tester.test_video_generation_endpoint_exists
     ]
     
     for test in tests:
