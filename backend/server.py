@@ -678,11 +678,26 @@ async def generate_video(request: Request, data: VideoGenerateRequest):
                 "mime_type": "video/mp4"
             }
         else:
-            raise HTTPException(status_code=500, detail="Video generation failed - no output received")
+            # Video generation returned None - likely a budget/balance issue
+            logger.error("Video generation returned None - possible budget issue")
+            raise HTTPException(
+                status_code=402, 
+                detail="Video generation service unavailable. This may be due to account limits. Please try again later."
+            )
             
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.error(f"Video generation error: {e}")
-        raise HTTPException(status_code=500, detail=f"Video generation failed: {str(e)}")
+        error_str = str(e)
+        logger.error(f"Video generation error: {error_str}")
+        
+        # Handle budget/balance errors
+        if "budget" in error_str.lower() or "exceeded" in error_str.lower() or "balance" in error_str.lower() or "insufficient" in error_str.lower():
+            raise HTTPException(
+                status_code=402, 
+                detail="Video generation service unavailable. Please try again later."
+            )
+        raise HTTPException(status_code=500, detail="Video generation failed. Please try again.")
 
 @api_router.get("/ai/video/{video_id}")
 async def get_video(request: Request, video_id: str):
