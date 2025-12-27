@@ -89,6 +89,7 @@ const Dashboard = ({ user }) => {
 
   const navItems = [
     { icon: <Folder className="w-5 h-5" />, label: "My Apps", path: "/dashboard", active: true },
+    { icon: <Bot className="w-5 h-5" />, label: "NestAI", path: "/ai-assistant", isNew: true, isFree: true },
     { icon: <Layers className="w-5 h-5" />, label: "Templates", path: "/templates" },
     { icon: <Users className="w-5 h-5" />, label: "Community", path: "/community" },
     { icon: <Image className="w-5 h-5" />, label: "AI Images", path: "/image-generator" },
