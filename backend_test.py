@@ -438,10 +438,10 @@ class NestAIAPITester:
             return False
 
 def main():
-    print("🚀 Starting Credits System API Testing...")
+    print("🚀 Starting NestAI API Testing...")
     print("=" * 50)
     
-    tester = CreditsSystemAPITester()
+    tester = NestAIAPITester()
     
     # Run tests
     tests = [
