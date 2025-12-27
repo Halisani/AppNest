@@ -7,6 +7,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "../components/ui/input";
 import { toast } from "sonner";
 import ThemeSwitcher from "../components/ThemeSwitcher";
+import CreditsDisplay from "../components/CreditsDisplay";
+import { useCredits, CREDIT_COSTS } from "../context/CreditsContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
