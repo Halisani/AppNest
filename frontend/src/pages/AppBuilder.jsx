@@ -502,14 +502,18 @@ const AppBuilder = ({ user }) => {
   };
 
   const addScreen = () => {
+    const currentScreens = project.screens || [];
     const newScreen = {
       id: `screen_${Date.now()}`,
-      name: `Screen ${project.screens.length + 1}`,
+      name: `Screen ${currentScreens.length + 1}`,
       type: "custom",
       components: []
     };
-    setProject(prev => ({ ...prev, screens: [...prev.screens, newScreen] }));
-    setSelectedScreen(project.screens.length);
+    setProject(prev => ({ 
+      ...prev, 
+      screens: [...(prev.screens || []), newScreen] 
+    }));
+    setSelectedScreen(currentScreens.length);
   };
 
   const updateTheme = (key, value) => {
