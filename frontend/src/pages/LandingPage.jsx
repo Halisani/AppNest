@@ -204,7 +204,7 @@ const LandingPage = () => {
                 {/* Main card */}
                 <div className="glass-card rounded-3xl overflow-hidden relative z-10 p-1">
                   <img
-                    src="https://images.unsplash.com/photo-1722528490197-fcad1006e762?w=600"
+                    src="https://images.unsplash.com/photo-1551650975-87deedd944c3?w=600&h=400&fit=crop"
                     alt="AppNest Preview"
                     className="w-full h-auto rounded-2xl"
                   />
