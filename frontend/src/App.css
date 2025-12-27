@@ -1,34 +1,142 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+/* AppNest Custom Styles */
+
+/* Hard shadow button hover effect */
+.btn-hard {
+    @apply bg-brand-purple text-white border-2 border-ink rounded-full px-8 py-3 font-bold transition-all duration-200;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+.btn-hard:hover {
+    @apply -translate-y-1;
+    box-shadow: 4px 4px 0px 0px rgba(24, 24, 27, 1);
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+.btn-secondary {
+    @apply bg-white text-ink border-2 border-ink rounded-full px-8 py-3 font-bold transition-all duration-200;
 }
 
-.App-link {
-    color: #61dafb;
+.btn-secondary:hover {
+    @apply bg-brand-yellow -translate-y-1;
+    box-shadow: 4px 4px 0px 0px rgba(24, 24, 27, 1);
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+/* Card styles */
+.card-hard {
+    @apply bg-white border-2 border-ink rounded-xl p-6;
+    box-shadow: 4px 4px 0px 0px rgba(24, 24, 27, 1);
 }
+
+.card-interactive {
+    @apply bg-white border-2 border-ink rounded-xl p-6 transition-all duration-200 cursor-pointer;
+    box-shadow: 4px 4px 0px 0px rgba(24, 24, 27, 1);
+}
+
+.card-interactive:hover {
+    @apply -translate-y-1;
+    box-shadow: 6px 6px 0px 0px rgba(24, 24, 27, 1);
+}
+
+/* Input styles */
+.input-hard {
+    @apply bg-white border-2 border-ink rounded-lg px-4 py-3 font-medium placeholder:text-gray-400 focus:ring-2 focus:ring-brand-purple focus:ring-offset-2 focus:outline-none;
+}
+
+/* Floating animation */
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.animate-float {
+    animation: float 3s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+    animation: float 3s ease-in-out infinite;
+    animation-delay: 0.5s;
+}
+
+.animate-float-delayed-2 {
+    animation: float 3s ease-in-out infinite;
+    animation-delay: 1s;
+}
+
+/* Gradient text */
+.gradient-text {
+    background: linear-gradient(135deg, #6366F1 0%, #F472B6 50%, #FDE047 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Page transitions */
+.page-enter {
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.page-enter-active {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 300ms, transform 300ms;
+}
+
+/* Navigation active state */
+.nav-link {
+    @apply px-4 py-2 rounded-lg font-medium transition-all duration-200;
+}
+
+.nav-link:hover {
+    @apply bg-gray-100;
+}
+
+.nav-link.active {
+    @apply bg-brand-purple text-white;
+}
+
+/* Phone mockup for preview */
+.phone-mockup {
+    @apply bg-ink rounded-[2.5rem] p-2;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.phone-screen {
+    @apply bg-white rounded-[2rem] overflow-hidden;
+    aspect-ratio: 9/19.5;
+}
+
+/* Builder canvas */
+.builder-canvas {
+    @apply bg-white border-2 border-dashed border-gray-300 rounded-xl min-h-[500px] transition-colors duration-200;
+}
+
+.builder-canvas.drag-over {
+    @apply border-brand-purple bg-brand-purple/5;
+}
+
+/* Component palette */
+.component-item {
+    @apply flex flex-col items-center justify-center p-4 bg-white border-2 border-ink rounded-xl cursor-grab transition-all duration-200;
+    box-shadow: 2px 2px 0px 0px rgba(24, 24, 27, 1);
+}
+
+.component-item:hover {
+    @apply -translate-y-0.5;
+    box-shadow: 3px 3px 0px 0px rgba(24, 24, 27, 1);
+}
+
+.component-item:active {
+    @apply translate-y-0;
+    box-shadow: 1px 1px 0px 0px rgba(24, 24, 27, 1);
+}
+
+/* Loading spinner */
+.spinner {
+    @apply animate-spin rounded-full border-4 border-brand-purple border-t-transparent;
+}
+
+/* Pastel backgrounds for variety */
+.bg-pastel-purple { background-color: #E0E7FF; }
+.bg-pastel-pink { background-color: #FCE7F3; }
+.bg-pastel-yellow { background-color: #FEF9C3; }
+.bg-pastel-green { background-color: #DCFCE7; }
+.bg-pastel-blue { background-color: #DBEAFE; }

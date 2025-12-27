@@ -1,15 +1,19 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Response, Request, UploadFile, File
+from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field
+from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+import httpx
+import base64
+import json
+import aiofiles
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,52 +23,677 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+# Create the main app
+app = FastAPI(title="AppNest API")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Configure logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+# ============== MODELS ==============
+
+class User(BaseModel):
+    user_id: str
+    email: str
+    name: str
+    picture: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class UserSession(BaseModel):
+    user_id: str
+    session_token: str
+    expires_at: datetime
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Project(BaseModel):
+    project_id: str = Field(default_factory=lambda: f"proj_{uuid.uuid4().hex[:12]}")
+    user_id: str
+    name: str
+    description: str
+    app_type: str = "custom"
+    screens: List[dict] = []
+    theme: dict = {}
+    assets: List[dict] = []
+    is_public: bool = False
+    share_link: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ProjectCreate(BaseModel):
+    name: str
+    description: str
+    app_type: Optional[str] = "custom"
+
+class ProjectUpdate(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    screens: Optional[List[dict]] = None
+    theme: Optional[dict] = None
+    is_public: Optional[bool] = None
+
+class Template(BaseModel):
+    template_id: str = Field(default_factory=lambda: f"tmpl_{uuid.uuid4().hex[:12]}")
+    name: str
+    description: str
+    category: str
+    preview_image: str
+    screens: List[dict]
+    theme: dict
+    popularity: int = 0
+
+class GenerateAppRequest(BaseModel):
+    prompt: str
+    app_type: Optional[str] = "custom"
+
+class GenerateImageRequest(BaseModel):
+    prompt: str
+    style: Optional[str] = "modern"
+
+class ImageEditRequest(BaseModel):
+    prompt: str
+    image_base64: str
+
+# ============== AUTH HELPERS ==============
+
+async def get_current_user(request: Request) -> Optional[User]:
+    """Get current user from session token (cookie or Authorization header)"""
+    session_token = request.cookies.get("session_token")
+    if not session_token:
+        auth_header = request.headers.get("Authorization")
+        if auth_header and auth_header.startswith("Bearer "):
+            session_token = auth_header.split(" ")[1]
     
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    if not session_token:
+        return None
+    
+    session_doc = await db.user_sessions.find_one({"session_token": session_token}, {"_id": 0})
+    if not session_doc:
+        return None
+    
+    expires_at = session_doc["expires_at"]
+    if isinstance(expires_at, str):
+        expires_at = datetime.fromisoformat(expires_at)
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if expires_at < datetime.now(timezone.utc):
+        return None
+    
+    user_doc = await db.users.find_one({"user_id": session_doc["user_id"]}, {"_id": 0})
+    if not user_doc:
+        return None
+    
+    return User(**user_doc)
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+async def require_auth(request: Request) -> User:
+    """Require authenticated user or raise 401"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return user
 
-# Add your routes to the router instead of directly to app
+# ============== AUTH ROUTES ==============
+
+@api_router.post("/auth/session")
+async def create_session(request: Request, response: Response):
+    """Exchange Emergent session_id for app session"""
+    body = await request.json()
+    session_id = body.get("session_id")
+    
+    if not session_id:
+        raise HTTPException(status_code=400, detail="session_id required")
+    
+    async with httpx.AsyncClient() as client_http:
+        resp = await client_http.get(
+            "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+            headers={"X-Session-ID": session_id}
+        )
+        
+        if resp.status_code != 200:
+            raise HTTPException(status_code=401, detail="Invalid session")
+        
+        data = resp.json()
+    
+    user_id = f"user_{uuid.uuid4().hex[:12]}"
+    existing_user = await db.users.find_one({"email": data["email"]}, {"_id": 0})
+    
+    if existing_user:
+        user_id = existing_user["user_id"]
+        await db.users.update_one(
+            {"user_id": user_id},
+            {"$set": {"name": data["name"], "picture": data.get("picture")}}
+        )
+    else:
+        new_user = {
+            "user_id": user_id,
+            "email": data["email"],
+            "name": data["name"],
+            "picture": data.get("picture"),
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.users.insert_one(new_user)
+    
+    session_token = data["session_token"]
+    expires_at = datetime.now(timezone.utc) + timedelta(days=7)
+    
+    await db.user_sessions.delete_many({"user_id": user_id})
+    await db.user_sessions.insert_one({
+        "user_id": user_id,
+        "session_token": session_token,
+        "expires_at": expires_at.isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        path="/",
+        max_age=7 * 24 * 60 * 60
+    )
+    
+    user_doc = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+    return user_doc
+
+@api_router.get("/auth/me")
+async def get_me(request: Request):
+    """Get current authenticated user"""
+    user = await require_auth(request)
+    return user.model_dump()
+
+@api_router.post("/auth/logout")
+async def logout(request: Request, response: Response):
+    """Logout current user"""
+    session_token = request.cookies.get("session_token")
+    if session_token:
+        await db.user_sessions.delete_one({"session_token": session_token})
+    
+    response.delete_cookie(key="session_token", path="/")
+    return {"message": "Logged out"}
+
+# ============== PROJECTS ROUTES ==============
+
+@api_router.get("/projects")
+async def get_projects(request: Request):
+    """Get all projects for current user"""
+    user = await require_auth(request)
+    projects = await db.projects.find({"user_id": user.user_id}, {"_id": 0}).to_list(100)
+    return projects
+
+@api_router.post("/projects")
+async def create_project(request: Request, data: ProjectCreate):
+    """Create a new project"""
+    user = await require_auth(request)
+    
+    project = Project(
+        user_id=user.user_id,
+        name=data.name,
+        description=data.description,
+        app_type=data.app_type or "custom"
+    )
+    
+    project_dict = project.model_dump()
+    project_dict["created_at"] = project_dict["created_at"].isoformat()
+    project_dict["updated_at"] = project_dict["updated_at"].isoformat()
+    
+    await db.projects.insert_one(project_dict)
+    return project_dict
+
+@api_router.get("/projects/{project_id}")
+async def get_project(request: Request, project_id: str):
+    """Get a specific project"""
+    user = await require_auth(request)
+    
+    project = await db.projects.find_one(
+        {"project_id": project_id, "user_id": user.user_id},
+        {"_id": 0}
+    )
+    
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    return project
+
+@api_router.put("/projects/{project_id}")
+async def update_project(request: Request, project_id: str, data: ProjectUpdate):
+    """Update a project"""
+    user = await require_auth(request)
+    
+    update_data = {k: v for k, v in data.model_dump().items() if v is not None}
+    update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+    
+    result = await db.projects.update_one(
+        {"project_id": project_id, "user_id": user.user_id},
+        {"$set": update_data}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    project = await db.projects.find_one({"project_id": project_id}, {"_id": 0})
+    return project
+
+@api_router.delete("/projects/{project_id}")
+async def delete_project(request: Request, project_id: str):
+    """Delete a project"""
+    user = await require_auth(request)
+    
+    result = await db.projects.delete_one({"project_id": project_id, "user_id": user.user_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    return {"message": "Project deleted"}
+
+@api_router.post("/projects/{project_id}/share")
+async def share_project(request: Request, project_id: str):
+    """Generate a share link for a project"""
+    user = await require_auth(request)
+    
+    share_link = f"share_{uuid.uuid4().hex[:16]}"
+    
+    result = await db.projects.update_one(
+        {"project_id": project_id, "user_id": user.user_id},
+        {"$set": {"share_link": share_link, "is_public": True}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    return {"share_link": share_link}
+
+@api_router.get("/shared/{share_link}")
+async def get_shared_project(share_link: str):
+    """Get a publicly shared project"""
+    project = await db.projects.find_one(
+        {"share_link": share_link, "is_public": True},
+        {"_id": 0}
+    )
+    
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    return project
+
+# ============== AI GENERATION ROUTES ==============
+
+@api_router.post("/ai/generate-app")
+async def generate_app(request: Request, data: GenerateAppRequest):
+    """Generate app structure using Claude Sonnet"""
+    user = await require_auth(request)
+    
+    from emergentintegrations.llm.chat import LlmChat, UserMessage
+    
+    api_key = os.environ.get("EMERGENT_LLM_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="AI service not configured")
+    
+    system_prompt = """You are an expert app designer. Generate a complete app structure based on the user's description.
+    
+Return a JSON object with this structure:
+{
+    "name": "App Name",
+    "description": "Brief description",
+    "screens": [
+        {
+            "id": "screen_1",
+            "name": "Screen Name",
+            "type": "home|list|detail|form|settings",
+            "components": [
+                {
+                    "id": "comp_1",
+                    "type": "header|button|text|input|image|card|list|nav",
+                    "props": {"label": "...", "color": "#...", ...}
+                }
+            ]
+        }
+    ],
+    "theme": {
+        "primaryColor": "#6366F1",
+        "backgroundColor": "#FDFBF7",
+        "textColor": "#18181B",
+        "accentColor": "#FDE047"
+    },
+    "navigation": [
+        {"screen": "screen_1", "icon": "home", "label": "Home"}
+    ]
+}
+
+Be creative but practical. Generate 3-5 screens with realistic components."""
+
+    try:
+        chat = LlmChat(
+            api_key=api_key,
+            session_id=f"gen_{uuid.uuid4().hex[:8]}",
+            system_message=system_prompt
+        )
+        chat.with_model("anthropic", "claude-sonnet-4-5-20250929")
+        
+        user_message = UserMessage(text=f"Create an app: {data.prompt}")
+        response = await chat.send_message(user_message)
+        
+        # Extract JSON from response
+        json_str = response
+        if "```json" in response:
+            json_str = response.split("```json")[1].split("```")[0]
+        elif "```" in response:
+            json_str = response.split("```")[1].split("```")[0]
+        
+        app_structure = json.loads(json_str.strip())
+        return app_structure
+        
+    except json.JSONDecodeError:
+        # Return a default structure if parsing fails
+        return {
+            "name": "My App",
+            "description": data.prompt,
+            "screens": [
+                {
+                    "id": "screen_home",
+                    "name": "Home",
+                    "type": "home",
+                    "components": [
+                        {"id": "header_1", "type": "header", "props": {"label": "Welcome"}},
+                        {"id": "text_1", "type": "text", "props": {"content": data.prompt}},
+                        {"id": "button_1", "type": "button", "props": {"label": "Get Started", "color": "#6366F1"}}
+                    ]
+                }
+            ],
+            "theme": {
+                "primaryColor": "#6366F1",
+                "backgroundColor": "#FDFBF7",
+                "textColor": "#18181B",
+                "accentColor": "#FDE047"
+            },
+            "navigation": [{"screen": "screen_home", "icon": "home", "label": "Home"}]
+        }
+    except Exception as e:
+        logger.error(f"AI generation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/ai/generate-image")
+async def generate_image(request: Request, data: GenerateImageRequest):
+    """Generate image using Gemini Nano Banana"""
+    user = await require_auth(request)
+    
+    from emergentintegrations.llm.chat import LlmChat, UserMessage
+    
+    api_key = os.environ.get("EMERGENT_LLM_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="AI service not configured")
+    
+    try:
+        chat = LlmChat(
+            api_key=api_key,
+            session_id=f"img_{uuid.uuid4().hex[:8]}",
+            system_message="You are an AI image generator. Create high-quality images based on descriptions."
+        )
+        chat.with_model("gemini", "gemini-3-pro-image-preview").with_params(modalities=["image", "text"])
+        
+        style_prompt = f"{data.style} style, " if data.style else ""
+        full_prompt = f"Create an image: {style_prompt}{data.prompt}. Make it suitable for a mobile app UI."
+        
+        msg = UserMessage(text=full_prompt)
+        text_response, images = await chat.send_message_multimodal_response(msg)
+        
+        if images and len(images) > 0:
+            return {
+                "image_data": images[0]["data"][:50] + "...",  # Truncate for logging
+                "full_image": images[0]["data"],
+                "mime_type": images[0].get("mime_type", "image/png"),
+                "text_response": text_response
+            }
+        else:
+            raise HTTPException(status_code=500, detail="No image generated")
+            
+    except Exception as e:
+        logger.error(f"Image generation error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/ai/edit-image")
+async def edit_image(request: Request, data: ImageEditRequest):
+    """Edit image using Gemini Nano Banana (image-to-image)"""
+    user = await require_auth(request)
+    
+    from emergentintegrations.llm.chat import LlmChat, UserMessage, ImageContent
+    
+    api_key = os.environ.get("EMERGENT_LLM_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="AI service not configured")
+    
+    try:
+        chat = LlmChat(
+            api_key=api_key,
+            session_id=f"edit_{uuid.uuid4().hex[:8]}",
+            system_message="You are an AI image editor. Transform images based on descriptions."
+        )
+        chat.with_model("gemini", "gemini-3-pro-image-preview").with_params(modalities=["image", "text"])
+        
+        msg = UserMessage(
+            text=data.prompt,
+            file_contents=[ImageContent(data.image_base64)]
+        )
+        text_response, images = await chat.send_message_multimodal_response(msg)
+        
+        if images and len(images) > 0:
+            return {
+                "full_image": images[0]["data"],
+                "mime_type": images[0].get("mime_type", "image/png"),
+                "text_response": text_response
+            }
+        else:
+            raise HTTPException(status_code=500, detail="No image generated")
+            
+    except Exception as e:
+        logger.error(f"Image edit error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# ============== TEMPLATES ROUTES ==============
+
+@api_router.get("/templates")
+async def get_templates():
+    """Get all available templates"""
+    templates = await db.templates.find({}, {"_id": 0}).to_list(50)
+    
+    if not templates:
+        # Seed with default templates
+        default_templates = [
+            {
+                "template_id": "tmpl_ecommerce",
+                "name": "E-Commerce Store",
+                "description": "Complete online shopping experience with product listings, cart, and checkout",
+                "category": "ecommerce",
+                "preview_image": "https://images.unsplash.com/photo-1663153206192-6d0e4c9570dd?w=400",
+                "screens": [
+                    {"id": "home", "name": "Home", "type": "home", "components": []},
+                    {"id": "products", "name": "Products", "type": "list", "components": []},
+                    {"id": "cart", "name": "Cart", "type": "list", "components": []},
+                    {"id": "checkout", "name": "Checkout", "type": "form", "components": []}
+                ],
+                "theme": {"primaryColor": "#6366F1", "backgroundColor": "#FDFBF7"},
+                "popularity": 150
+            },
+            {
+                "template_id": "tmpl_social",
+                "name": "Social Network",
+                "description": "Social media app with posts, profiles, and messaging",
+                "category": "social",
+                "preview_image": "https://images.unsplash.com/photo-1663153204573-1e6581da098f?w=400",
+                "screens": [
+                    {"id": "feed", "name": "Feed", "type": "list", "components": []},
+                    {"id": "profile", "name": "Profile", "type": "detail", "components": []},
+                    {"id": "messages", "name": "Messages", "type": "list", "components": []}
+                ],
+                "theme": {"primaryColor": "#F472B6", "backgroundColor": "#FDFBF7"},
+                "popularity": 120
+            },
+            {
+                "template_id": "tmpl_productivity",
+                "name": "Task Manager",
+                "description": "Productivity app with tasks, lists, and reminders",
+                "category": "productivity",
+                "preview_image": "https://images.unsplash.com/photo-1722528490197-fcad1006e762?w=400",
+                "screens": [
+                    {"id": "tasks", "name": "Tasks", "type": "list", "components": []},
+                    {"id": "add_task", "name": "Add Task", "type": "form", "components": []},
+                    {"id": "settings", "name": "Settings", "type": "settings", "components": []}
+                ],
+                "theme": {"primaryColor": "#86EFAC", "backgroundColor": "#FDFBF7"},
+                "popularity": 100
+            },
+            {
+                "template_id": "tmpl_fitness",
+                "name": "Fitness Tracker",
+                "description": "Health and fitness app with workouts and progress tracking",
+                "category": "health",
+                "preview_image": "https://images.unsplash.com/photo-1646015047570-891526ba5259?w=400",
+                "screens": [
+                    {"id": "dashboard", "name": "Dashboard", "type": "home", "components": []},
+                    {"id": "workouts", "name": "Workouts", "type": "list", "components": []},
+                    {"id": "progress", "name": "Progress", "type": "detail", "components": []}
+                ],
+                "theme": {"primaryColor": "#FDE047", "backgroundColor": "#FDFBF7"},
+                "popularity": 80
+            }
+        ]
+        
+        await db.templates.insert_many(default_templates)
+        templates = default_templates
+    
+    return templates
+
+@api_router.get("/templates/{template_id}")
+async def get_template(template_id: str):
+    """Get a specific template"""
+    template = await db.templates.find_one({"template_id": template_id}, {"_id": 0})
+    
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+    
+    return template
+
+@api_router.post("/templates/{template_id}/use")
+async def use_template(request: Request, template_id: str):
+    """Create a new project from a template"""
+    user = await require_auth(request)
+    
+    template = await db.templates.find_one({"template_id": template_id}, {"_id": 0})
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+    
+    # Increment popularity
+    await db.templates.update_one(
+        {"template_id": template_id},
+        {"$inc": {"popularity": 1}}
+    )
+    
+    project = Project(
+        user_id=user.user_id,
+        name=f"{template['name']} Copy",
+        description=template["description"],
+        app_type=template["category"],
+        screens=template["screens"],
+        theme=template["theme"]
+    )
+    
+    project_dict = project.model_dump()
+    project_dict["created_at"] = project_dict["created_at"].isoformat()
+    project_dict["updated_at"] = project_dict["updated_at"].isoformat()
+    
+    await db.projects.insert_one(project_dict)
+    return project_dict
+
+# ============== COMMUNITY ROUTES ==============
+
+@api_router.get("/community")
+async def get_community_projects():
+    """Get public community projects"""
+    projects = await db.projects.find(
+        {"is_public": True},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(50)
+    
+    return projects
+
+# ============== EXPORT ROUTES ==============
+
+@api_router.post("/projects/{project_id}/export")
+async def export_project(request: Request, project_id: str):
+    """Export project as code package"""
+    user = await require_auth(request)
+    
+    project = await db.projects.find_one(
+        {"project_id": project_id, "user_id": user.user_id},
+        {"_id": 0}
+    )
+    
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    # Generate export code
+    export_code = {
+        "package.json": json.dumps({
+            "name": project["name"].lower().replace(" ", "-"),
+            "version": "1.0.0",
+            "private": True,
+            "dependencies": {
+                "react": "^18.0.0",
+                "react-dom": "^18.0.0",
+                "react-router-dom": "^6.0.0"
+            }
+        }, indent=2),
+        "src/App.js": f'''import React from 'react';
+import './App.css';
+
+function App() {{
+  return (
+    <div className="app" style={{{{backgroundColor: '{project.get("theme", {}).get("backgroundColor", "#FDFBF7")}'}}}}}>
+      <h1 style={{{{color: '{project.get("theme", {}).get("primaryColor", "#6366F1")}'}}}}>{project["name"]}</h1>
+      <p>{project["description"]}</p>
+    </div>
+  );
+}}
+
+export default App;
+''',
+        "src/App.css": f'''
+.app {{
+  min-height: 100vh;
+  padding: 20px;
+  font-family: sans-serif;
+}}
+''',
+        "README.md": f'''# {project["name"]}
+
+{project["description"]}
+
+## Getting Started
+
+1. Install dependencies: `npm install`
+2. Start the app: `npm start`
+
+Generated with AppNest
+'''
+    }
+    
+    return {
+        "project_name": project["name"],
+        "files": export_code
+    }
+
+# ============== HEALTH CHECK ==============
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "AppNest API is running", "version": "1.0.0"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
-
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+@api_router.get("/health")
+async def health():
+    return {"status": "healthy"}
 
 # Include the router in the main app
 app.include_router(api_router)
@@ -76,13 +705,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
