@@ -519,7 +519,7 @@ const AppBuilder = ({ user }) => {
     }));
   };
 
-  if (isLoading) {
+  if (isLoading || !project) {
     return (
       <div className="min-h-screen mesh-gradient flex items-center justify-center">
         <div className="spinner-neon h-12 w-12"></div>
@@ -527,7 +527,15 @@ const AppBuilder = ({ user }) => {
     );
   }
 
-  const currentScreenComponents = project.screens[selectedScreen]?.components || [];
+  // Ensure screens exist with safety fallback
+  const screens = project.screens || [{
+    id: "screen_1",
+    name: "Home",
+    type: "home",
+    components: []
+  }];
+  const currentScreen = screens[selectedScreen] || screens[0];
+  const currentScreenComponents = currentScreen?.components || [];
   const activeComponent = activeId ? currentScreenComponents.find(c => c.id === activeId) : null;
 
   return (
