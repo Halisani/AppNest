@@ -38,19 +38,6 @@ const ImageGenerator = ({ user }) => {
       return;
     }
 
-    // Check credits first
-    const imageCost = CREDIT_COSTS.image_generation;
-    if (!hasEnoughCredits('image_generation')) {
-      toast.error(`Insufficient credits. Image generation requires ${imageCost} credits.`);
-      return;
-    }
-
-    // Deduct credits before starting
-    const success = await deductCredits('image_generation');
-    if (!success) {
-      return;
-    }
-
     setIsGenerating(true);
     setGeneratedImage(null);
 
@@ -67,15 +54,31 @@ const ImageGenerator = ({ user }) => {
         body: JSON.stringify(body)
       });
 
-      if (response.ok) {
-        const data = await response.json();
+      // Try to parse response as JSON
+      let data;
+      const contentType = response.headers.get("content-type");
+      if (contentType && contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        const text = await response.text();
+        throw new Error(text || "Server error");
+      }
+
+      if (response.ok && data.full_image) {
         setGeneratedImage(`data:${data.mime_type};base64,${data.full_image}`);
         toast.success("Image generated!");
+        refreshCredits();
       } else {
-        throw new Error("Generation failed");
+        throw new Error(data.detail || "Generation failed");
       }
     } catch (error) {
-      toast.error("Failed to generate image. Try again.");
+      console.error("Image generation error:", error);
+      const errorMsg = error.message || "Failed to generate image";
+      if (errorMsg.includes("Budget") || errorMsg.includes("budget")) {
+        toast.error("Service temporarily unavailable. Please try again later.");
+      } else {
+        toast.error(errorMsg);
+      }
     } finally {
       setIsGenerating(false);
     }
