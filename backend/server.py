@@ -239,6 +239,68 @@ async def logout(request: Request, response: Response):
     response.delete_cookie(key="session_token", path="/")
     return {"message": "Logged out"}
 
+# ============== CREDITS ROUTES ==============
+
+class UseCreditsRequest(BaseModel):
+    amount: int
+    feature: str  # 'app_generation', 'image_generation', 'video_generation', 'template_use'
+
+@api_router.get("/credits")
+async def get_credits(request: Request):
+    """Get current user's credits"""
+    user = await require_auth(request)
+    user_doc = await db.users.find_one({"user_id": user.user_id}, {"_id": 0})
+    
+    if not user_doc:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Ensure credits field exists
+    credits = user_doc.get("credits", 1000)
+    if "credits" not in user_doc:
+        await db.users.update_one(
+            {"user_id": user.user_id},
+            {"$set": {"credits": 1000}}
+        )
+        credits = 1000
+    
+    return {"credits": credits, "user_id": user.user_id}
+
+@api_router.post("/credits/use")
+async def use_credits(request: Request, data: UseCreditsRequest):
+    """Deduct credits for using a feature"""
+    user = await require_auth(request)
+    
+    # Get current credits
+    user_doc = await db.users.find_one({"user_id": user.user_id}, {"_id": 0})
+    if not user_doc:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    current_credits = user_doc.get("credits", 1000)
+    
+    if current_credits < data.amount:
+        raise HTTPException(status_code=402, detail="Insufficient credits")
+    
+    # Deduct credits
+    new_credits = current_credits - data.amount
+    await db.users.update_one(
+        {"user_id": user.user_id},
+        {"$set": {"credits": new_credits}}
+    )
+    
+    # Log credit usage
+    await db.credit_logs.insert_one({
+        "user_id": user.user_id,
+        "feature": data.feature,
+        "amount": data.amount,
+        "credits_before": current_credits,
+        "credits_after": new_credits,
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    })
+    
+    logger.info(f"Credits used: user={user.user_id}, feature={data.feature}, amount={data.amount}, remaining={new_credits}")
+    
+    return {"credits": new_credits, "deducted": data.amount, "feature": data.feature}
+
 # ============== PROJECTS ROUTES ==============
 
 @api_router.get("/projects")
