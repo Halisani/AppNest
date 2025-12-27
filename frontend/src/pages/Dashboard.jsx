@@ -192,6 +192,10 @@ const Dashboard = ({ user }) => {
               <LogOut className="w-4 h-4" />
             </Button>
           </div>
+          {/* Credits display in sidebar */}
+          <div className="mt-4">
+            <CreditsDisplay />
+          </div>
         </div>
       </aside>
 
@@ -203,11 +207,13 @@ const Dashboard = ({ user }) => {
             <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-white">My Apps</h1>
             <p className="text-white/50 mt-1 text-sm sm:text-base">Create, edit, and manage your app projects</p>
           </div>
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger asChild>
-              <Button
-                data-testid="create-app-btn"
-                className="btn-neon text-white w-full sm:w-auto"
+          <div className="flex items-center gap-3">
+            <CreditsDisplay className="hidden sm:flex" />
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  data-testid="create-app-btn"
+                  className="btn-neon text-white w-full sm:w-auto"
               >
                 <Plus className="w-5 h-5 mr-2" />
                 New App
