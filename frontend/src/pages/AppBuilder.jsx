@@ -450,7 +450,19 @@ const AppBuilder = ({ user }) => {
     };
     
     setProject(prev => {
-      const updatedScreens = [...prev.screens];
+      const currentScreens = prev.screens || [{
+        id: "screen_1",
+        name: "Home",
+        type: "home",
+        components: []
+      }];
+      const updatedScreens = [...currentScreens];
+      if (!updatedScreens[selectedScreen]) {
+        updatedScreens[selectedScreen] = { id: "screen_1", name: "Home", type: "home", components: [] };
+      }
+      if (!updatedScreens[selectedScreen].components) {
+        updatedScreens[selectedScreen].components = [];
+      }
       updatedScreens[selectedScreen].components.push(newComponent);
       return { ...prev, screens: updatedScreens };
     });
@@ -460,8 +472,11 @@ const AppBuilder = ({ user }) => {
 
   const removeComponent = useCallback((compIndex) => {
     setProject(prev => {
-      const updatedScreens = [...prev.screens];
-      updatedScreens[selectedScreen].components.splice(compIndex, 1);
+      const currentScreens = prev.screens || [];
+      const updatedScreens = [...currentScreens];
+      if (updatedScreens[selectedScreen]?.components) {
+        updatedScreens[selectedScreen].components.splice(compIndex, 1);
+      }
       return { ...prev, screens: updatedScreens };
     });
     setEditingComponent(null);
@@ -470,10 +485,13 @@ const AppBuilder = ({ user }) => {
 
   const updateComponentProps = useCallback((compId, newProps) => {
     setProject(prev => {
-      const updatedScreens = [...prev.screens];
-      const compIndex = updatedScreens[selectedScreen].components.findIndex(c => c.id === compId);
-      if (compIndex !== -1) {
-        updatedScreens[selectedScreen].components[compIndex].props = newProps;
+      const currentScreens = prev.screens || [];
+      const updatedScreens = [...currentScreens];
+      if (updatedScreens[selectedScreen]?.components) {
+        const compIndex = updatedScreens[selectedScreen].components.findIndex(c => c.id === compId);
+        if (compIndex !== -1) {
+          updatedScreens[selectedScreen].components[compIndex].props = newProps;
+        }
       }
       return { ...prev, screens: updatedScreens };
     });
