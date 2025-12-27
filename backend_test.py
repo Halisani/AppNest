@@ -163,7 +163,6 @@ class TemplateAPITester:
             print(f"\n📊 Image Accessibility: {accessible_images}/{total_images} ({success_rate:.1f}%)")
             
             if accessible_images == total_images:
-                self.tests_passed += 1
                 return True
             else:
                 return False
