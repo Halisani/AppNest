@@ -310,6 +310,133 @@ class CreditsSystemAPITester:
             print(f"❌ Video generation endpoint test failed: {str(e)}")
             return False
 
+    def test_nestai_assistant_chat_endpoint(self):
+        """Test if NestAI assistant chat endpoint exists"""
+        print(f"\n🔍 Testing NestAI Assistant Chat Endpoint...")
+        
+        test_data = {
+            "message": "Hello NestAI",
+            "web_search": False
+        }
+        
+        try:
+            url = f"{self.base_url}/api/assistant/chat"
+            headers = {'Content-Type': 'application/json'}
+            
+            response = requests.post(url, json=test_data, headers=headers, timeout=10)
+            
+            self.tests_run += 1
+            
+            if response.status_code == 401:
+                self.tests_passed += 1
+                print(f"✅ NestAI chat endpoint exists and is protected (401 Unauthorized)")
+                return True
+            elif response.status_code == 422:
+                self.tests_passed += 1
+                print(f"✅ NestAI chat endpoint exists (422 Validation Error)")
+                return True
+            else:
+                print(f"❌ Unexpected response: {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ NestAI chat endpoint test failed: {str(e)}")
+            return False
+
+    def test_nestai_upload_endpoint(self):
+        """Test if NestAI file upload endpoint exists"""
+        print(f"\n🔍 Testing NestAI File Upload Endpoint...")
+        
+        try:
+            url = f"{self.base_url}/api/assistant/upload"
+            
+            # Test with empty file data to check if endpoint exists
+            response = requests.post(url, timeout=10)
+            
+            self.tests_run += 1
+            
+            if response.status_code == 401:
+                self.tests_passed += 1
+                print(f"✅ NestAI upload endpoint exists and is protected (401 Unauthorized)")
+                return True
+            elif response.status_code == 422:
+                self.tests_passed += 1
+                print(f"✅ NestAI upload endpoint exists (422 Validation Error)")
+                return True
+            else:
+                print(f"❌ Unexpected response: {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ NestAI upload endpoint test failed: {str(e)}")
+            return False
+
+    def test_nestai_export_endpoint(self):
+        """Test if NestAI document export endpoint exists"""
+        print(f"\n🔍 Testing NestAI Document Export Endpoint...")
+        
+        test_data = {
+            "content": "Test content",
+            "format": "pdf",
+            "title": "Test Document"
+        }
+        
+        try:
+            url = f"{self.base_url}/api/assistant/export"
+            headers = {'Content-Type': 'application/json'}
+            
+            response = requests.post(url, json=test_data, headers=headers, timeout=10)
+            
+            self.tests_run += 1
+            
+            if response.status_code == 401:
+                self.tests_passed += 1
+                print(f"✅ NestAI export endpoint exists and is protected (401 Unauthorized)")
+                return True
+            elif response.status_code == 422:
+                self.tests_passed += 1
+                print(f"✅ NestAI export endpoint exists (422 Validation Error)")
+                return True
+            else:
+                print(f"❌ Unexpected response: {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ NestAI export endpoint test failed: {str(e)}")
+            return False
+
+    def test_nestai_conversations_endpoint(self):
+        """Test if NestAI conversations endpoint exists"""
+        print(f"\n🔍 Testing NestAI Conversations Endpoint...")
+        
+        try:
+            url = f"{self.base_url}/api/assistant/conversations"
+            headers = {'Content-Type': 'application/json'}
+            
+            response = requests.get(url, headers=headers, timeout=10)
+            
+            self.tests_run += 1
+            
+            if response.status_code == 401:
+                self.tests_passed += 1
+                print(f"✅ NestAI conversations endpoint exists and is protected (401 Unauthorized)")
+                return True
+            elif response.status_code == 200:
+                self.tests_passed += 1
+                print(f"✅ NestAI conversations endpoint exists and accessible (200 OK)")
+                return True
+            else:
+                print(f"❌ Unexpected response: {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ NestAI conversations endpoint test failed: {str(e)}")
+            return False
+
 def main():
     print("🚀 Starting Credits System API Testing...")
     print("=" * 50)
