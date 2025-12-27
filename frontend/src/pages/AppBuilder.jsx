@@ -54,10 +54,10 @@ const AppBuilder = ({ user }) => {
           components: []
         }],
         theme: {
-          primaryColor: "#a855f7",
-          backgroundColor: "#0a0a0f",
+          primaryColor: "#6d28d9",
+          backgroundColor: "#030305",
           textColor: "#ffffff",
-          accentColor: "#ec4899"
+          accentColor: "#0e7490"
         }
       });
       setIsLoading(false);
