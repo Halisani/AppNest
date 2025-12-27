@@ -501,6 +501,96 @@ async def edit_image(request: Request, data: ImageEditRequest):
         logger.error(f"Image edit error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+# ============== VIDEO GENERATION ROUTES ==============
+
+@api_router.post("/ai/generate-video")
+async def generate_video(request: Request, data: VideoGenerateRequest):
+    """Generate video using Sora 2 - Industry-leading AI video generation"""
+    await require_auth(request)
+    
+    try:
+        from emergentintegrations.llm.openai.video_generation import OpenAIVideoGeneration
+        import tempfile
+        import time
+        
+        logger.info(f"Starting video generation: prompt='{data.prompt[:50]}...', duration={data.duration}s, size={data.size}, model={data.model}")
+        
+        # Validate parameters
+        valid_sizes = ["1280x720", "1792x1024", "1024x1792", "1024x1024"]
+        valid_durations = [4, 8, 12]
+        
+        size = data.size if data.size in valid_sizes else "1792x1024"  # Default to cinematic widescreen
+        duration = data.duration if data.duration in valid_durations else 12  # Max duration for best results
+        model = data.model if data.model in ["sora-2", "sora-2-pro"] else "sora-2"
+        
+        # Build the prompt - enhance for cinematic quality
+        enhanced_prompt = data.prompt
+        if data.image_base64:
+            # For image-to-video, add cinematic enhancement
+            enhanced_prompt = f"Based on the reference image, create a cinematic video: {data.prompt}. Apply realistic physics, smooth camera motion, professional lighting, and natural movement."
+        else:
+            enhanced_prompt = f"Create a cinematic, high-quality video: {data.prompt}. Include realistic physics, smooth motion, professional cinematography, and natural lighting."
+        
+        # Initialize video generation
+        video_gen = OpenAIVideoGeneration(api_key=os.environ['EMERGENT_LLM_KEY'])
+        
+        # Generate video
+        video_bytes = video_gen.text_to_video(
+            prompt=enhanced_prompt,
+            model=model,
+            size=size,
+            duration=duration,
+            max_wait_time=900  # 15 minutes max for highest quality
+        )
+        
+        if video_bytes:
+            # Convert to base64 for frontend
+            video_base64 = base64.b64encode(video_bytes).decode('utf-8')
+            
+            # Also save to a temp file for direct download
+            video_id = f"video_{uuid.uuid4().hex[:12]}"
+            video_path = f"/tmp/{video_id}.mp4"
+            video_gen.save_video(video_bytes, video_path)
+            
+            logger.info(f"Video generated successfully: {video_id}, size={len(video_bytes)} bytes")
+            
+            return {
+                "success": True,
+                "video_id": video_id,
+                "video_base64": video_base64,
+                "video_path": video_path,
+                "duration": duration,
+                "size": size,
+                "model": model,
+                "mime_type": "video/mp4"
+            }
+        else:
+            raise HTTPException(status_code=500, detail="Video generation failed - no output received")
+            
+    except Exception as e:
+        logger.error(f"Video generation error: {e}")
+        raise HTTPException(status_code=500, detail=f"Video generation failed: {str(e)}")
+
+@api_router.get("/ai/video/{video_id}")
+async def get_video(request: Request, video_id: str):
+    """Download a generated video"""
+    await require_auth(request)
+    
+    video_path = f"/tmp/{video_id}.mp4"
+    if not os.path.exists(video_path):
+        raise HTTPException(status_code=404, detail="Video not found")
+    
+    async with aiofiles.open(video_path, 'rb') as f:
+        video_bytes = await f.read()
+    
+    return Response(
+        content=video_bytes,
+        media_type="video/mp4",
+        headers={
+            "Content-Disposition": f"attachment; filename={video_id}.mp4"
+        }
+    )
+
 # ============== TEMPLATES ROUTES ==============
 
 @api_router.get("/templates")
