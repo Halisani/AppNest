@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Sparkles, Layers, Users, Image, Settings, LogOut, Folder, Clock, ChevronRight, Menu, X, Zap, TrendingUp, Video } from "lucide-react";
+import { Plus, Sparkles, Layers, Users, Image, Settings, LogOut, Folder, Clock, ChevronRight, Menu, X, Zap, TrendingUp, Video, Bot } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../components/ui/dialog";
 import { Input } from "../components/ui/input";
