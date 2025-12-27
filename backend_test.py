@@ -171,6 +171,102 @@ class CreditsSystemAPITester:
             print(f"❌ Image accessibility test failed: {str(e)}")
             return False
 
+    def test_credits_endpoint_exists(self):
+        """Test if credits endpoint exists (without authentication)"""
+        print(f"\n🔍 Testing Credits Endpoint Existence...")
+        
+        try:
+            url = f"{self.base_url}/api/credits"
+            headers = {'Content-Type': 'application/json'}
+            
+            # We expect 401 (unauthorized) since we're not authenticated
+            # This confirms the endpoint exists and is protected
+            response = requests.get(url, headers=headers, timeout=10)
+            
+            self.tests_run += 1
+            
+            if response.status_code == 401:
+                self.tests_passed += 1
+                print(f"✅ Credits endpoint exists and is protected (401 Unauthorized)")
+                return True
+            elif response.status_code == 200:
+                self.tests_passed += 1
+                print(f"✅ Credits endpoint exists and accessible (200 OK)")
+                return True
+            else:
+                print(f"❌ Unexpected response: {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ Credits endpoint test failed: {str(e)}")
+            return False
+
+    def test_credits_use_endpoint_exists(self):
+        """Test if credits use endpoint exists (without authentication)"""
+        print(f"\n🔍 Testing Credits Use Endpoint Existence...")
+        
+        test_data = {
+            "amount": 5,
+            "feature": "image_generation"
+        }
+        
+        try:
+            url = f"{self.base_url}/api/credits/use"
+            headers = {'Content-Type': 'application/json'}
+            
+            # We expect 401 (unauthorized) since we're not authenticated
+            response = requests.post(url, json=test_data, headers=headers, timeout=10)
+            
+            self.tests_run += 1
+            
+            if response.status_code == 401:
+                self.tests_passed += 1
+                print(f"✅ Credits use endpoint exists and is protected (401 Unauthorized)")
+                return True
+            elif response.status_code == 422:
+                self.tests_passed += 1
+                print(f"✅ Credits use endpoint exists (422 Validation Error)")
+                return True
+            else:
+                print(f"❌ Unexpected response: {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ Credits use endpoint test failed: {str(e)}")
+            return False
+
+    def test_auth_me_endpoint_exists(self):
+        """Test if auth/me endpoint exists (without authentication)"""
+        print(f"\n🔍 Testing Auth Me Endpoint Existence...")
+        
+        try:
+            url = f"{self.base_url}/api/auth/me"
+            headers = {'Content-Type': 'application/json'}
+            
+            # We expect 401 (unauthorized) since we're not authenticated
+            response = requests.get(url, headers=headers, timeout=10)
+            
+            self.tests_run += 1
+            
+            if response.status_code == 401:
+                self.tests_passed += 1
+                print(f"✅ Auth me endpoint exists and is protected (401 Unauthorized)")
+                return True
+            elif response.status_code == 200:
+                self.tests_passed += 1
+                print(f"✅ Auth me endpoint exists and accessible (200 OK)")
+                return True
+            else:
+                print(f"❌ Unexpected response: {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ Auth me endpoint test failed: {str(e)}")
+            return False
+
     def test_video_generation_endpoint_exists(self):
         """Test if video generation endpoint exists (without actually generating)"""
         print(f"\n🔍 Testing Video Generation Endpoint Existence...")
