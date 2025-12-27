@@ -3,11 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   Sparkles, ArrowLeft, Wand2, Image, Upload, Download, 
-  Loader2, RefreshCw, Palette, X 
+  Loader2, RefreshCw, Palette, X, Zap
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Textarea } from "../components/ui/textarea";
 import { toast } from "sonner";
+import { useCredits, CREDIT_COSTS } from "../context/CreditsContext";
+import CreditsDisplay from "../components/CreditsDisplay";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -22,6 +24,7 @@ const styleOptions = [
 const ImageGenerator = ({ user }) => {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
+  const { credits, useCredits: deductCredits, hasEnoughCredits } = useCredits();
   const [prompt, setPrompt] = useState("");
   const [style, setStyle] = useState("modern");
   const [isGenerating, setIsGenerating] = useState(false);
