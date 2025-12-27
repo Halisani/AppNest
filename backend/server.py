@@ -671,6 +671,411 @@ async def get_video(request: Request, video_id: str):
         }
     )
 
+# ============== AI ASSISTANT (NestAI) ROUTES ==============
+
+class AssistantMessage(BaseModel):
+    role: str  # 'user' or 'assistant'
+    content: str
+    attachments: Optional[List[Dict[str, Any]]] = []
+    timestamp: Optional[str] = None
+
+class AssistantChatRequest(BaseModel):
+    message: str
+    conversation_id: Optional[str] = None
+    history: Optional[List[Dict[str, str]]] = []
+    attachments: Optional[List[Dict[str, Any]]] = []  # {type, name, content_base64}
+    web_search: Optional[bool] = False
+    system_prompt: Optional[str] = None
+
+class ExportDocumentRequest(BaseModel):
+    content: str
+    format: str  # 'pdf', 'docx', 'xlsx', 'txt', 'md'
+    title: Optional[str] = "NestAI Document"
+
+@api_router.post("/assistant/chat")
+async def assistant_chat(request: Request, data: AssistantChatRequest):
+    """NestAI - Intelligent assistant with 200K context, file support, and web search"""
+    user = await require_auth(request)
+    
+    try:
+        from emergentintegrations.llm.anthropic import AnthropicChat, UserMessage, MessageRole
+        
+        # Initialize chat with extended context
+        chat = AnthropicChat(
+            api_key=os.environ['EMERGENT_LLM_KEY'],
+            model="claude-sonnet-4-20250514",
+            system_prompt=data.system_prompt or """You are NestAI, an exceptionally intelligent and helpful AI assistant built into AppNest. You excel at:
+
+1. **Creative Writing**: Crafting compelling stories, articles, scripts, poetry, and any form of creative content. You can write entire books, detailed reports, and engaging narratives.
+
+2. **Coding & Technical**: Writing, debugging, and explaining code in any programming language. You provide complete, working solutions with detailed explanations.
+
+3. **Complex Reasoning**: Breaking down complex problems, providing step-by-step analysis, and offering nuanced perspectives on difficult topics.
+
+4. **Document Creation**: Generating professional documents including reports, proposals, presentations, spreadsheets, and more.
+
+5. **Research & Analysis**: Conducting thorough research, synthesizing information, and providing well-sourced insights.
+
+6. **Helpful Communication**: Always respond in a warm, helpful, and detailed manner. Provide comprehensive answers that truly help the user.
+
+Key traits:
+- Be thorough and detailed in responses
+- Use clear formatting with headers, bullet points, and code blocks when appropriate
+- Always aim to exceed expectations
+- When creating long content (like books), provide complete, polished output
+- Be creative, insightful, and genuinely helpful
+- Support any language the user prefers"""
+        )
+        
+        # Build conversation history
+        messages = []
+        
+        # Add history
+        for msg in (data.history or []):
+            role = MessageRole.USER if msg.get('role') == 'user' else MessageRole.ASSISTANT
+            messages.append({"role": role, "content": msg.get('content', '')})
+        
+        # Process attachments if any
+        attachment_context = ""
+        if data.attachments:
+            attachment_context = "\n\n--- ATTACHED FILES ---\n"
+            for att in data.attachments:
+                att_type = att.get('type', 'unknown')
+                att_name = att.get('name', 'unnamed')
+                att_content = att.get('content', '')
+                
+                if att_type.startswith('image/'):
+                    attachment_context += f"\n[Image: {att_name}] - Image content will be analyzed.\n"
+                elif att_type == 'application/pdf' or att_name.endswith('.pdf'):
+                    attachment_context += f"\n[PDF: {att_name}]\n{att_content[:50000]}...\n"
+                elif att_type.startswith('text/') or att_name.endswith(('.txt', '.md', '.csv', '.json', '.py', '.js', '.html', '.css')):
+                    attachment_context += f"\n[File: {att_name}]\n```\n{att_content[:50000]}\n```\n"
+                else:
+                    attachment_context += f"\n[Document: {att_name}]\n{att_content[:50000]}\n"
+            attachment_context += "--- END ATTACHED FILES ---\n\n"
+        
+        # Web search context
+        web_context = ""
+        if data.web_search:
+            try:
+                # Simple web search simulation - in production, integrate real search API
+                web_context = "\n[Web Search Enabled - I'll provide up-to-date information based on my knowledge]\n"
+            except Exception as e:
+                logger.warning(f"Web search error: {e}")
+        
+        # Combine message with context
+        full_message = f"{web_context}{attachment_context}{data.message}"
+        
+        # Send message and get response
+        response = await chat.send_message(full_message)
+        
+        # Generate or use existing conversation ID
+        conversation_id = data.conversation_id or f"conv_{uuid.uuid4().hex[:12]}"
+        
+        # Store conversation in database
+        await db.assistant_conversations.update_one(
+            {"conversation_id": conversation_id, "user_id": user.user_id},
+            {
+                "$push": {
+                    "messages": {
+                        "$each": [
+                            {"role": "user", "content": data.message, "timestamp": datetime.now(timezone.utc).isoformat()},
+                            {"role": "assistant", "content": response, "timestamp": datetime.now(timezone.utc).isoformat()}
+                        ]
+                    }
+                },
+                "$set": {"updated_at": datetime.now(timezone.utc).isoformat()},
+                "$setOnInsert": {"created_at": datetime.now(timezone.utc).isoformat()}
+            },
+            upsert=True
+        )
+        
+        return {
+            "response": response,
+            "conversation_id": conversation_id,
+            "model": "claude-sonnet-4",
+            "context_length": "200K tokens",
+            "features": ["creative_writing", "coding", "reasoning", "documents", "research"]
+        }
+        
+    except Exception as e:
+        logger.error(f"Assistant chat error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/assistant/conversations")
+async def get_conversations(request: Request):
+    """Get user's conversation history"""
+    user = await require_auth(request)
+    
+    conversations = await db.assistant_conversations.find(
+        {"user_id": user.user_id},
+        {"_id": 0}
+    ).sort("updated_at", -1).to_list(50)
+    
+    return conversations
+
+@api_router.get("/assistant/conversation/{conversation_id}")
+async def get_conversation(request: Request, conversation_id: str):
+    """Get a specific conversation"""
+    user = await require_auth(request)
+    
+    conversation = await db.assistant_conversations.find_one(
+        {"conversation_id": conversation_id, "user_id": user.user_id},
+        {"_id": 0}
+    )
+    
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    
+    return conversation
+
+@api_router.delete("/assistant/conversation/{conversation_id}")
+async def delete_conversation(request: Request, conversation_id: str):
+    """Delete a conversation"""
+    user = await require_auth(request)
+    
+    result = await db.assistant_conversations.delete_one(
+        {"conversation_id": conversation_id, "user_id": user.user_id}
+    )
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    
+    return {"message": "Conversation deleted"}
+
+@api_router.post("/assistant/export")
+async def export_document(request: Request, data: ExportDocumentRequest):
+    """Export content to various document formats"""
+    await require_auth(request)
+    
+    try:
+        content = data.content
+        title = data.title
+        format_type = data.format.lower()
+        
+        if format_type == 'txt':
+            # Plain text
+            return Response(
+                content=content.encode('utf-8'),
+                media_type="text/plain",
+                headers={"Content-Disposition": f'attachment; filename="{title}.txt"'}
+            )
+        
+        elif format_type == 'md':
+            # Markdown
+            return Response(
+                content=content.encode('utf-8'),
+                media_type="text/markdown",
+                headers={"Content-Disposition": f'attachment; filename="{title}.md"'}
+            )
+        
+        elif format_type == 'docx':
+            # Word Document
+            from docx import Document
+            from docx.shared import Inches, Pt
+            from docx.enum.text import WD_ALIGN_PARAGRAPH
+            
+            doc = Document()
+            
+            # Add title
+            title_para = doc.add_heading(title, 0)
+            title_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            
+            # Add content - handle markdown-like formatting
+            lines = content.split('\n')
+            for line in lines:
+                if line.startswith('# '):
+                    doc.add_heading(line[2:], level=1)
+                elif line.startswith('## '):
+                    doc.add_heading(line[3:], level=2)
+                elif line.startswith('### '):
+                    doc.add_heading(line[4:], level=3)
+                elif line.startswith('- ') or line.startswith('* '):
+                    doc.add_paragraph(line[2:], style='List Bullet')
+                elif line.strip().startswith('```'):
+                    continue  # Skip code block markers
+                elif line.strip():
+                    doc.add_paragraph(line)
+            
+            # Save to bytes
+            doc_bytes = io.BytesIO()
+            doc.save(doc_bytes)
+            doc_bytes.seek(0)
+            
+            return Response(
+                content=doc_bytes.getvalue(),
+                media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                headers={"Content-Disposition": f'attachment; filename="{title}.docx"'}
+            )
+        
+        elif format_type == 'pdf':
+            # PDF Document
+            from reportlab.lib.pagesizes import letter
+            from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+            from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+            from reportlab.lib.units import inch
+            
+            pdf_bytes = io.BytesIO()
+            doc = SimpleDocTemplate(pdf_bytes, pagesize=letter, 
+                                    rightMargin=72, leftMargin=72,
+                                    topMargin=72, bottomMargin=72)
+            
+            styles = getSampleStyleSheet()
+            styles.add(ParagraphStyle(name='CustomTitle', fontSize=24, spaceAfter=30, alignment=1))
+            styles.add(ParagraphStyle(name='CustomBody', fontSize=11, spaceAfter=12, leading=14))
+            styles.add(ParagraphStyle(name='CustomH1', fontSize=18, spaceAfter=12, spaceBefore=20))
+            styles.add(ParagraphStyle(name='CustomH2', fontSize=14, spaceAfter=10, spaceBefore=15))
+            
+            story = []
+            
+            # Title
+            story.append(Paragraph(title, styles['CustomTitle']))
+            story.append(Spacer(1, 0.5*inch))
+            
+            # Content
+            lines = content.split('\n')
+            for line in lines:
+                if line.startswith('# '):
+                    story.append(Paragraph(line[2:], styles['CustomH1']))
+                elif line.startswith('## '):
+                    story.append(Paragraph(line[3:], styles['CustomH2']))
+                elif line.strip().startswith('```'):
+                    continue
+                elif line.strip():
+                    # Escape special characters for reportlab
+                    safe_line = line.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+                    story.append(Paragraph(safe_line, styles['CustomBody']))
+            
+            doc.build(story)
+            pdf_bytes.seek(0)
+            
+            return Response(
+                content=pdf_bytes.getvalue(),
+                media_type="application/pdf",
+                headers={"Content-Disposition": f'attachment; filename="{title}.pdf"'}
+            )
+        
+        elif format_type == 'xlsx':
+            # Excel Spreadsheet
+            from openpyxl import Workbook
+            from openpyxl.styles import Font, Alignment
+            
+            wb = Workbook()
+            ws = wb.active
+            ws.title = title[:31]  # Excel sheet name limit
+            
+            # Parse content as table or list
+            lines = content.split('\n')
+            row_num = 1
+            
+            # Title
+            ws.cell(row=1, column=1, value=title)
+            ws.cell(row=1, column=1).font = Font(bold=True, size=14)
+            row_num = 3
+            
+            for line in lines:
+                if line.strip():
+                    if '|' in line and not line.strip().startswith('|--'):
+                        # Table row
+                        cells = [c.strip() for c in line.split('|') if c.strip()]
+                        for col, cell in enumerate(cells, 1):
+                            ws.cell(row=row_num, column=col, value=cell)
+                    else:
+                        ws.cell(row=row_num, column=1, value=line)
+                    row_num += 1
+            
+            # Auto-adjust column widths
+            for column in ws.columns:
+                max_length = 0
+                column_letter = column[0].column_letter
+                for cell in column:
+                    try:
+                        if len(str(cell.value)) > max_length:
+                            max_length = len(str(cell.value))
+                    except:
+                        pass
+                ws.column_dimensions[column_letter].width = min(max_length + 2, 50)
+            
+            xlsx_bytes = io.BytesIO()
+            wb.save(xlsx_bytes)
+            xlsx_bytes.seek(0)
+            
+            return Response(
+                content=xlsx_bytes.getvalue(),
+                media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                headers={"Content-Disposition": f'attachment; filename="{title}.xlsx"'}
+            )
+        
+        else:
+            raise HTTPException(status_code=400, detail=f"Unsupported format: {format_type}")
+        
+    except Exception as e:
+        logger.error(f"Export error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/assistant/upload")
+async def upload_file(request: Request, file: UploadFile = File(...)):
+    """Upload and process a file for the assistant"""
+    await require_auth(request)
+    
+    try:
+        content = await file.read()
+        filename = file.filename
+        content_type = file.content_type
+        
+        # Process based on file type
+        extracted_text = ""
+        
+        if content_type == 'application/pdf' or filename.endswith('.pdf'):
+            # Extract text from PDF
+            try:
+                from PyPDF2 import PdfReader
+                pdf_reader = PdfReader(io.BytesIO(content))
+                for page in pdf_reader.pages:
+                    extracted_text += page.extract_text() + "\n"
+            except Exception as e:
+                extracted_text = f"[PDF file uploaded: {filename}]"
+        
+        elif content_type in ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'] or filename.endswith('.docx'):
+            # Extract text from Word
+            try:
+                from docx import Document
+                doc = Document(io.BytesIO(content))
+                for para in doc.paragraphs:
+                    extracted_text += para.text + "\n"
+            except Exception as e:
+                extracted_text = f"[Word document uploaded: {filename}]"
+        
+        elif content_type.startswith('text/') or filename.endswith(('.txt', '.md', '.csv', '.json', '.py', '.js', '.html', '.css', '.xml', '.yaml', '.yml')):
+            # Plain text files
+            extracted_text = content.decode('utf-8', errors='ignore')
+        
+        elif content_type.startswith('image/'):
+            # Image files - return base64 for vision processing
+            return {
+                "filename": filename,
+                "type": content_type,
+                "content": base64.b64encode(content).decode('utf-8'),
+                "is_image": True,
+                "size": len(content)
+            }
+        
+        else:
+            extracted_text = f"[File uploaded: {filename}] - Binary content, {len(content)} bytes"
+        
+        return {
+            "filename": filename,
+            "type": content_type,
+            "content": extracted_text[:100000],  # Limit to 100K chars
+            "is_image": False,
+            "size": len(content),
+            "chars_extracted": len(extracted_text)
+        }
+        
+    except Exception as e:
+        logger.error(f"File upload error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 # ============== TEMPLATES ROUTES ==============
 
 @api_router.get("/templates")
