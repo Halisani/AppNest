@@ -635,6 +635,44 @@ async def export_project(request: Request, project_id: str):
         raise HTTPException(status_code=404, detail="Project not found")
     
     # Generate export code
+    bg_color = project.get("theme", {}).get("backgroundColor", "#FDFBF7")
+    primary_color = project.get("theme", {}).get("primaryColor", "#6366F1")
+    
+    app_js_content = """import React from 'react';
+import './App.css';
+
+function App() {
+  return (
+    <div className="app" style={{backgroundColor: '""" + bg_color + """'}}>
+      <h1 style={{color: '""" + primary_color + """'}}>""" + project["name"] + """</h1>
+      <p>""" + project["description"] + """</p>
+    </div>
+  );
+}
+
+export default App;
+"""
+
+    app_css_content = """
+.app {
+  min-height: 100vh;
+  padding: 20px;
+  font-family: sans-serif;
+}
+"""
+
+    readme_content = f"""# {project["name"]}
+
+{project["description"]}
+
+## Getting Started
+
+1. Install dependencies: `npm install`
+2. Start the app: `npm start`
+
+Generated with AppNest
+"""
+    
     export_code = {
         "package.json": json.dumps({
             "name": project["name"].lower().replace(" ", "-"),
@@ -646,38 +684,9 @@ async def export_project(request: Request, project_id: str):
                 "react-router-dom": "^6.0.0"
             }
         }, indent=2),
-        "src/App.js": f'''import React from 'react';
-import './App.css';
-
-function App() {{
-  return (
-    <div className="app" style={{{{backgroundColor: '{project.get("theme", {}).get("backgroundColor", "#FDFBF7")}'}}}}}>
-      <h1 style={{{{color: '{project.get("theme", {}).get("primaryColor", "#6366F1")}'}}}}>{project["name"]}</h1>
-      <p>{project["description"]}</p>
-    </div>
-  );
-}}
-
-export default App;
-''',
-        "src/App.css": f'''
-.app {{
-  min-height: 100vh;
-  padding: 20px;
-  font-family: sans-serif;
-}}
-''',
-        "README.md": f'''# {project["name"]}
-
-{project["description"]}
-
-## Getting Started
-
-1. Install dependencies: `npm install`
-2. Start the app: `npm start`
-
-Generated with AppNest
-'''
+        "src/App.js": app_js_content,
+        "src/App.css": app_css_content,
+        "README.md": readme_content
     }
     
     return {
