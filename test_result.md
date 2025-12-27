@@ -286,3 +286,15 @@ agent_communication:
       ThemeSwitcher is integrated in:
       - Dashboard sidebar (user section)
       - AppBuilder toolbar (desktop) and right sidebar
+  - agent: "main"
+    message: |
+      Fixed JavaScript errors in AppBuilder.jsx:
+      1. Added safety checks for undefined screens/components arrays
+      2. Normalized project data from backend with default screens structure
+      3. Fixed useEffect dependency warnings
+      4. Removed duplicate fetchProject function
+      
+      Ready for re-testing. The AppBuilder should now handle:
+      - New projects with empty screens array from backend
+      - Projects with missing components arrays
+      - Safe drag-and-drop operations with null checks
