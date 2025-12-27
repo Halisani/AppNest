@@ -32,7 +32,7 @@ const VideoGenerator = ({ user }) => {
   const [isPlaying, setIsPlaying] = useState(false);
 
   // Credits system
-  const [credits, setCredits] = useState({ used: 0, total: 5, resetTime: "12h 34m" });
+  const [credits, setCredits] = useState({ used: 0, total: 1000, resetTime: "24h 00m" });
 
   const features = [
     { icon: <Globe className="w-5 h-5" />, title: "Browser-Based", desc: "No downloads needed" },
