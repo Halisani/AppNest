@@ -85,28 +85,28 @@ module.exports = {
                         }
                 },
                 boxShadow: {
-                        // Neumorphism shadows
-                        'neu-sm': '4px 4px 8px rgba(0, 0, 0, 0.3), -4px -4px 8px rgba(255, 255, 255, 0.05)',
-                        'neu-md': '8px 8px 16px rgba(0, 0, 0, 0.3), -8px -8px 16px rgba(255, 255, 255, 0.05)',
-                        'neu-inset': 'inset 4px 4px 8px rgba(0, 0, 0, 0.3), inset -4px -4px 8px rgba(255, 255, 255, 0.05)',
-                        // Neon glow shadows
-                        'glow-purple': '0 0 20px rgba(168, 85, 247, 0.5), 0 0 40px rgba(168, 85, 247, 0.3)',
-                        'glow-pink': '0 0 20px rgba(236, 72, 153, 0.5), 0 0 40px rgba(236, 72, 153, 0.3)',
-                        'glow-blue': '0 0 20px rgba(59, 130, 246, 0.5), 0 0 40px rgba(59, 130, 246, 0.3)',
-                        'glow-cyan': '0 0 20px rgba(6, 182, 212, 0.5), 0 0 40px rgba(6, 182, 212, 0.3)',
-                        'glow-sm': '0 0 10px rgba(168, 85, 247, 0.3)',
+                        // Neumorphism shadows - deeper
+                        'neu-sm': '4px 4px 8px rgba(0, 0, 0, 0.6), -4px -4px 8px rgba(255, 255, 255, 0.02)',
+                        'neu-md': '8px 8px 16px rgba(0, 0, 0, 0.6), -8px -8px 16px rgba(255, 255, 255, 0.02)',
+                        'neu-inset': 'inset 4px 4px 8px rgba(0, 0, 0, 0.6), inset -4px -4px 8px rgba(255, 255, 255, 0.02)',
+                        // Neon glow shadows - tech colors only
+                        'glow-purple': '0 0 15px rgba(109, 40, 217, 0.4), 0 0 30px rgba(109, 40, 217, 0.2)',
+                        'glow-blue': '0 0 15px rgba(29, 78, 216, 0.4), 0 0 30px rgba(29, 78, 216, 0.2)',
+                        'glow-cyan': '0 0 15px rgba(14, 116, 144, 0.4), 0 0 30px rgba(14, 116, 144, 0.2)',
+                        'glow-green': '0 0 15px rgba(4, 120, 87, 0.4), 0 0 30px rgba(4, 120, 87, 0.2)',
+                        'glow-sm': '0 0 10px rgba(14, 116, 144, 0.3)',
                         // Glass shadow
-                        'glass': '0 8px 32px rgba(0, 0, 0, 0.3)'
+                        'glass': '0 8px 32px rgba(0, 0, 0, 0.6)'
                 },
                 backdropBlur: {
                         'glass': '20px',
                         'glass-lg': '40px'
                 },
                 backgroundImage: {
-                        'gradient-dark': 'linear-gradient(135deg, #0a0a0f 0%, #1a1a25 50%, #12121a 100%)',
-                        'gradient-radial': 'radial-gradient(ellipse at center, #1a1a25 0%, #0a0a0f 100%)',
-                        'gradient-neon': 'linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #3b82f6 100%)',
-                        'gradient-glass': 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)'
+                        'gradient-dark': 'linear-gradient(135deg, #030305 0%, #07070a 50%, #0b0b10 100%)',
+                        'gradient-radial': 'radial-gradient(ellipse at center, #0b0b10 0%, #030305 100%)',
+                        'gradient-neon': 'linear-gradient(135deg, #6d28d9 0%, #1d4ed8 50%, #0e7490 100%)',
+                        'gradient-glass': 'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%)'
                 },
                 keyframes: {
                         'accordion-down': {
@@ -122,8 +122,8 @@ module.exports = {
                                 '50%': { transform: 'translateY(-10px)' }
                         },
                         'pulse-glow': {
-                                '0%, 100%': { boxShadow: '0 0 20px rgba(168, 85, 247, 0.5)' },
-                                '50%': { boxShadow: '0 0 40px rgba(168, 85, 247, 0.8)' }
+                                '0%, 100%': { boxShadow: '0 0 15px rgba(14, 116, 144, 0.4)' },
+                                '50%': { boxShadow: '0 0 30px rgba(14, 116, 144, 0.6)' }
                         },
                         'shimmer': {
                                 '0%': { backgroundPosition: '-200% 0' },
