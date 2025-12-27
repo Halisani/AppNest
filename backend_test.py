@@ -179,6 +179,72 @@ class AppNestAPITester:
         self.run_test("Get current user (mock session)", "GET", "auth/me", 401)
         self.run_test("Get projects (mock session)", "GET", "projects", 401)
 
+    def test_with_real_session(self):
+        """Test with the provided real session token"""
+        print("\n" + "="*50)
+        print("TESTING WITH REAL SESSION TOKEN")
+        print("="*50)
+        
+        # Set the real session token provided by main agent
+        self.session_token = "fresh_session_token_12345"
+        
+        # Test authenticated endpoints
+        success, user_data = self.run_test("Get current user (real session)", "GET", "auth/me", 200)
+        
+        if success:
+            print(f"   User authenticated: {user_data.get('name', 'Unknown')}")
+        
+        # Test projects endpoint with auth
+        success, projects_data = self.run_test("Get projects (real session)", "GET", "projects", 200)
+        
+        if success:
+            print(f"   Found {len(projects_data)} projects")
+        
+        # Test creating a project
+        test_project_data = {
+            "name": "Test Project API",
+            "description": "Test project created via API testing"
+        }
+        success, project_data = self.run_test(
+            "Create project", 
+            "POST", 
+            "projects", 
+            201, 
+            data=test_project_data
+        )
+        
+        if success:
+            project_id = project_data.get('project_id')
+            print(f"   Created project with ID: {project_id}")
+            
+            # Test getting the specific project
+            if project_id:
+                self.run_test("Get specific project", "GET", f"projects/{project_id}", 200)
+        
+        # Test AI endpoints with auth
+        ai_app_data = {
+            "prompt": "Create a simple todo app with dark theme"
+        }
+        self.run_test(
+            "AI generate app (with auth)", 
+            "POST", 
+            "ai/generate-app", 
+            200,
+            data=ai_app_data
+        )
+        
+        ai_image_data = {
+            "prompt": "A beautiful sunset over mountains",
+            "style": "modern"
+        }
+        self.run_test(
+            "AI generate image (with auth)", 
+            "POST", 
+            "ai/generate-image", 
+            200,
+            data=ai_image_data
+        )
+
     def print_summary(self):
         """Print test summary"""
         print("\n" + "="*60)
