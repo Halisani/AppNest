@@ -51,7 +51,7 @@ const Templates = ({ user }) => {
     }
   };
 
-  const useTemplate = async (templateId) => {
+  const handleUseTemplate = async (templateId) => {
     setIsUsing(templateId);
     try {
       const response = await fetch(`${API}/templates/${templateId}/use`, {
