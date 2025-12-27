@@ -587,9 +587,19 @@ async def edit_image(request: Request, data: ImageEditRequest):
         else:
             raise HTTPException(status_code=500, detail="No image generated")
             
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.error(f"Image edit error: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        error_str = str(e)
+        logger.error(f"Image edit error: {error_str}")
+        
+        # Handle budget/balance errors
+        if "budget" in error_str.lower() or "exceeded" in error_str.lower() or "balance" in error_str.lower():
+            raise HTTPException(
+                status_code=402, 
+                detail="Service temporarily unavailable. Please try again later or contact support."
+            )
+        raise HTTPException(status_code=500, detail="Image editing failed. Please try again.")
 
 # ============== VIDEO GENERATION ROUTES ==============
 
