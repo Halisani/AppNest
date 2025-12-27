@@ -452,7 +452,11 @@ def main():
         tester.test_auth_me_endpoint_exists,
         tester.test_templates_endpoint,
         tester.test_image_accessibility,
-        tester.test_video_generation_endpoint_exists
+        tester.test_video_generation_endpoint_exists,
+        tester.test_nestai_assistant_chat_endpoint,
+        tester.test_nestai_upload_endpoint,
+        tester.test_nestai_export_endpoint,
+        tester.test_nestai_conversations_endpoint
     ]
     
     for test in tests:
