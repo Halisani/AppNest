@@ -614,14 +614,27 @@ async def generate_video(request: Request, data: VideoGenerateRequest):
         # Initialize video generation
         video_gen = OpenAIVideoGeneration(api_key=os.environ['EMERGENT_LLM_KEY'])
         
-        # Generate video
-        video_bytes = video_gen.text_to_video(
-            prompt=enhanced_prompt,
-            model=model,
-            size=size,
-            duration=duration,
-            max_wait_time=900  # 15 minutes max for highest quality
-        )
+        # Generate video with better error handling
+        try:
+            video_bytes = video_gen.text_to_video(
+                prompt=enhanced_prompt,
+                model=model,
+                size=size,
+                duration=duration,
+                max_wait_time=600  # 10 minutes max
+            )
+        except Exception as gen_error:
+            error_str = str(gen_error).lower()
+            if "insufficient_balance" in error_str or "insufficient balance" in error_str:
+                logger.error(f"Video generation failed: Insufficient balance")
+                raise HTTPException(
+                    status_code=402, 
+                    detail="Insufficient balance for video generation. Please add credits to your Emergent account (Profile → Universal Key → Add Balance)."
+                )
+            elif "rate_limit" in error_str:
+                raise HTTPException(status_code=429, detail="Rate limit exceeded. Please try again in a few minutes.")
+            else:
+                raise gen_error
         
         if video_bytes:
             # Convert to base64 for frontend
