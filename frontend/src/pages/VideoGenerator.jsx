@@ -266,7 +266,7 @@ const VideoGenerator = ({ user }) => {
                     SORA 2
                   </span>
                 </h1>
-                <p className="text-xs text-white/50 hidden sm:block">Powered by OpenAI's Sora 2 • Industry-leading quality</p>
+                <p className="text-xs text-white/50 hidden sm:block">Powered by OpenAI Sora 2 • Industry-leading quality</p>
               </div>
             </div>
           </div>
@@ -660,7 +660,7 @@ const VideoGenerator = ({ user }) => {
                 About Sora 2
               </h3>
               <p className="text-white/60 text-sm mb-4">
-                Sora 2 is OpenAI's state-of-the-art video generation model, capable of creating 
+                Sora 2 is OpenAI state-of-the-art video generation model, capable of creating 
                 realistic and imaginative scenes from text descriptions with industry-leading quality.
               </p>
               <div className="grid grid-cols-2 gap-3">
