@@ -507,11 +507,17 @@ const AppBuilder = ({ user }) => {
     
     if (active.id !== over?.id) {
       setProject(prev => {
-        const components = prev.screens[selectedScreen].components;
+        const currentScreens = prev.screens || [];
+        const currentScreen = currentScreens[selectedScreen];
+        if (!currentScreen?.components) return prev;
+        
+        const components = currentScreen.components;
         const oldIndex = components.findIndex(c => c.id === active.id);
         const newIndex = components.findIndex(c => c.id === over.id);
         
-        const updatedScreens = [...prev.screens];
+        if (oldIndex === -1 || newIndex === -1) return prev;
+        
+        const updatedScreens = [...currentScreens];
         updatedScreens[selectedScreen].components = arrayMove(components, oldIndex, newIndex);
         
         return { ...prev, screens: updatedScreens };
