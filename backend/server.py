@@ -243,7 +243,7 @@ async def create_project(request: Request, data: ProjectCreate):
     await db.projects.insert_one(project_dict)
     # Re-fetch to exclude _id
     created_project = await db.projects.find_one({"project_id": project_dict["project_id"]}, {"_id": 0})
-    return created_project
+    return JSONResponse(content=created_project, status_code=201)
 
 @api_router.get("/projects/{project_id}")
 async def get_project(request: Request, project_id: str):
