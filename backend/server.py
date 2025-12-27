@@ -209,9 +209,25 @@ async def create_session(request: Request, response: Response):
 
 @api_router.get("/auth/me")
 async def get_me(request: Request):
-    """Get current authenticated user"""
+    """Get current authenticated user with credits"""
     user = await require_auth(request)
-    return user.model_dump()
+    user_dict = user.model_dump()
+    
+    # Get full user data including credits
+    full_user = await db.users.find_one({"user_id": user.user_id}, {"_id": 0})
+    if full_user:
+        # Ensure credits field exists (for existing users)
+        if "credits" not in full_user:
+            await db.users.update_one(
+                {"user_id": user.user_id},
+                {"$set": {"credits": 1000}}
+            )
+            full_user["credits"] = 1000
+        user_dict["credits"] = full_user.get("credits", 1000)
+    else:
+        user_dict["credits"] = 1000
+    
+    return user_dict
 
 @api_router.post("/auth/logout")
 async def logout(request: Request, response: Response):
