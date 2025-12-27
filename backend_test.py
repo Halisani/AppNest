@@ -1,294 +1,203 @@
 import requests
 import sys
-import json
-from datetime import datetime, timezone, timedelta
-import uuid
+from datetime import datetime
 
-class AppNestAPITester:
-    def __init__(self, base_url="https://build-wizard-29.preview.emergentagent.com/api"):
+class TemplateAPITester:
+    def __init__(self, base_url="https://build-wizard-29.preview.emergentagent.com"):
         self.base_url = base_url
-        self.session_token = None
-        self.user_id = None
         self.tests_run = 0
         self.tests_passed = 0
-        self.test_results = []
 
-    def log_test(self, name, success, details=""):
-        """Log test result"""
-        self.tests_run += 1
-        if success:
-            self.tests_passed += 1
-            print(f"✅ {name}")
-        else:
-            print(f"❌ {name} - {details}")
-        
-        self.test_results.append({
-            "test": name,
-            "success": success,
-            "details": details
-        })
-
-    def run_test(self, name, method, endpoint, expected_status, data=None, headers=None):
+    def run_test(self, name, method, endpoint, expected_status, data=None):
         """Run a single API test"""
         url = f"{self.base_url}/{endpoint}"
-        test_headers = {'Content-Type': 'application/json'}
-        
-        if headers:
-            test_headers.update(headers)
-            
-        if self.session_token:
-            test_headers['Authorization'] = f'Bearer {self.session_token}'
+        headers = {'Content-Type': 'application/json'}
 
+        self.tests_run += 1
         print(f"\n🔍 Testing {name}...")
-        print(f"   URL: {url}")
         
         try:
             if method == 'GET':
-                response = requests.get(url, headers=test_headers, timeout=30)
+                response = requests.get(url, headers=headers, timeout=10)
             elif method == 'POST':
-                response = requests.post(url, json=data, headers=test_headers, timeout=30)
-            elif method == 'PUT':
-                response = requests.put(url, json=data, headers=test_headers, timeout=30)
-            elif method == 'DELETE':
-                response = requests.delete(url, headers=test_headers, timeout=30)
+                response = requests.post(url, json=data, headers=headers, timeout=10)
 
             success = response.status_code == expected_status
-            details = f"Status: {response.status_code}"
-            
             if success:
-                try:
-                    response_data = response.json()
-                    details += f", Response: {json.dumps(response_data, indent=2)[:200]}..."
-                except:
-                    details += f", Response: {response.text[:100]}..."
+                self.tests_passed += 1
+                print(f"✅ Passed - Status: {response.status_code}")
+                return True, response.json() if response.content else {}
             else:
-                details += f", Expected: {expected_status}"
-                try:
-                    error_data = response.json()
-                    details += f", Error: {error_data}"
-                except:
-                    details += f", Error: {response.text[:100]}"
-
-            self.log_test(name, success, details)
-            return success, response.json() if success else {}
+                print(f"❌ Failed - Expected {expected_status}, got {response.status_code}")
+                if response.content:
+                    print(f"Response: {response.text[:200]}")
+                return False, {}
 
         except Exception as e:
-            self.log_test(name, False, f"Exception: {str(e)}")
+            print(f"❌ Failed - Error: {str(e)}")
             return False, {}
 
-    def create_test_session(self):
-        """Create test user and session using MongoDB directly"""
-        print("\n🔧 Creating test user and session...")
-        
-        # Generate test data
-        timestamp = int(datetime.now().timestamp())
-        self.user_id = f"test-user-{timestamp}"
-        self.session_token = f"test_session_{timestamp}"
-        
-        # Note: In a real test environment, we would insert into MongoDB
-        # For now, we'll use a mock session token and test without auth first
-        print(f"   User ID: {self.user_id}")
-        print(f"   Session Token: {self.session_token}")
-        
-        return True
+    def test_health_endpoint(self):
+        """Test health endpoint"""
+        success, response = self.run_test(
+            "Health Check",
+            "GET",
+            "api/health",
+            200
+        )
+        return success
 
-    def test_health_endpoints(self):
-        """Test basic health endpoints"""
-        print("\n" + "="*50)
-        print("TESTING HEALTH ENDPOINTS")
-        print("="*50)
-        
-        # Test root endpoint
-        self.run_test("Root endpoint", "GET", "", 200)
-        
-        # Test health endpoint
-        self.run_test("Health endpoint", "GET", "health", 200)
+    def test_root_endpoint(self):
+        """Test root API endpoint"""
+        success, response = self.run_test(
+            "Root API",
+            "GET", 
+            "api/",
+            200
+        )
+        if success:
+            print(f"API Message: {response.get('message', 'N/A')}")
+            print(f"API Version: {response.get('version', 'N/A')}")
+        return success
 
-    def test_templates_api(self):
-        """Test templates API (public endpoint)"""
-        print("\n" + "="*50)
-        print("TESTING TEMPLATES API")
-        print("="*50)
+    def test_templates_endpoint(self):
+        """Test templates endpoint and verify 6 templates"""
+        success, response = self.run_test(
+            "Templates API",
+            "GET",
+            "api/templates",
+            200
+        )
         
-        # Test get templates
-        success, templates_data = self.run_test("Get templates", "GET", "templates", 200)
-        
-        if success and templates_data:
-            print(f"   Found {len(templates_data)} templates")
+        if success:
+            templates = response if isinstance(response, list) else []
+            print(f"📊 Found {len(templates)} templates")
             
-            # Test get specific template
-            if len(templates_data) > 0:
-                template_id = templates_data[0].get('template_id')
-                if template_id:
-                    self.run_test("Get specific template", "GET", f"templates/{template_id}", 200)
-
-    def test_auth_endpoints_without_session(self):
-        """Test auth endpoints without valid session (should fail)"""
-        print("\n" + "="*50)
-        print("TESTING AUTH ENDPOINTS (WITHOUT SESSION)")
-        print("="*50)
-        
-        # Test /auth/me without session (should return 401)
-        self.run_test("Get current user (no auth)", "GET", "auth/me", 401)
-        
-        # Test protected projects endpoint (should return 401)
-        self.run_test("Get projects (no auth)", "GET", "projects", 401)
-
-    def test_ai_endpoints_without_session(self):
-        """Test AI endpoints without session (should fail)"""
-        print("\n" + "="*50)
-        print("TESTING AI ENDPOINTS (WITHOUT SESSION)")
-        print("="*50)
-        
-        # Test AI app generation without auth
-        self.run_test(
-            "AI generate app (no auth)", 
-            "POST", 
-            "ai/generate-app", 
-            401,
-            data={"prompt": "Create a simple todo app"}
-        )
-        
-        # Test AI image generation without auth
-        self.run_test(
-            "AI generate image (no auth)", 
-            "POST", 
-            "ai/generate-image", 
-            401,
-            data={"prompt": "A beautiful sunset", "style": "modern"}
-        )
-
-    def test_community_endpoint(self):
-        """Test community endpoint (public)"""
-        print("\n" + "="*50)
-        print("TESTING COMMUNITY ENDPOINT")
-        print("="*50)
-        
-        self.run_test("Get community projects", "GET", "community", 200)
-
-    def test_with_mock_session(self):
-        """Test with a mock session token"""
-        print("\n" + "="*50)
-        print("TESTING WITH MOCK SESSION")
-        print("="*50)
-        
-        # Set a mock session token
-        self.session_token = "mock_session_token_123"
-        
-        # These should return 401 since the session is not valid
-        self.run_test("Get current user (mock session)", "GET", "auth/me", 401)
-        self.run_test("Get projects (mock session)", "GET", "projects", 401)
-
-    def test_with_real_session(self):
-        """Test with the provided real session token"""
-        print("\n" + "="*50)
-        print("TESTING WITH REAL SESSION TOKEN")
-        print("="*50)
-        
-        # Set the real session token provided by main agent
-        self.session_token = "fresh_session_token_12345"
-        
-        # Test authenticated endpoints
-        success, user_data = self.run_test("Get current user (real session)", "GET", "auth/me", 200)
-        
-        if success:
-            print(f"   User authenticated: {user_data.get('name', 'Unknown')}")
-        
-        # Test projects endpoint with auth
-        success, projects_data = self.run_test("Get projects (real session)", "GET", "projects", 200)
-        
-        if success:
-            print(f"   Found {len(projects_data)} projects")
-        
-        # Test creating a project
-        test_project_data = {
-            "name": "Test Project API",
-            "description": "Test project created via API testing"
-        }
-        success, project_data = self.run_test(
-            "Create project", 
-            "POST", 
-            "projects", 
-            201, 
-            data=test_project_data
-        )
-        
-        if success:
-            project_id = project_data.get('project_id')
-            print(f"   Created project with ID: {project_id}")
+            # Verify we have 6 templates
+            if len(templates) == 6:
+                print("✅ Correct number of templates (6)")
+            else:
+                print(f"❌ Expected 6 templates, got {len(templates)}")
+                return False
+                
+            # Check template structure and images
+            expected_templates = [
+                "E-Commerce Store",
+                "Social Network", 
+                "Task Manager",
+                "Fitness Tracker",
+                "Finance Dashboard",
+                "Restaurant & Food"
+            ]
             
-            # Test getting the specific project
-            if project_id:
-                self.run_test("Get specific project", "GET", f"projects/{project_id}", 200)
+            found_templates = [t.get('name', '') for t in templates]
+            print(f"Template names: {found_templates}")
+            
+            # Verify all expected templates exist
+            missing_templates = [t for t in expected_templates if t not in found_templates]
+            if missing_templates:
+                print(f"❌ Missing templates: {missing_templates}")
+                return False
+            else:
+                print("✅ All expected templates found")
+            
+            # Check template images and dark theme
+            for template in templates:
+                name = template.get('name', 'Unknown')
+                preview_image = template.get('preview_image', '')
+                theme = template.get('theme', {})
+                bg_color = theme.get('backgroundColor', '')
+                
+                print(f"\n📋 Template: {name}")
+                print(f"   Image: {preview_image}")
+                print(f"   Background: {bg_color}")
+                
+                # Verify image URL format
+                if 'unsplash.com' in preview_image and 'w=400&h=300&fit=crop' in preview_image:
+                    print(f"   ✅ Image URL format correct")
+                else:
+                    print(f"   ❌ Image URL format incorrect")
+                    return False
+                
+                # Verify dark theme background
+                if bg_color == '#030305':
+                    print(f"   ✅ Dark theme background correct")
+                else:
+                    print(f"   ❌ Expected #030305, got {bg_color}")
+                    return False
+            
+            return True
         
-        # Test AI endpoints with auth
-        ai_app_data = {
-            "prompt": "Create a simple todo app with dark theme"
-        }
-        self.run_test(
-            "AI generate app (with auth)", 
-            "POST", 
-            "ai/generate-app", 
-            200,
-            data=ai_app_data
-        )
-        
-        ai_image_data = {
-            "prompt": "A beautiful sunset over mountains",
-            "style": "modern"
-        }
-        self.run_test(
-            "AI generate image (with auth)", 
-            "POST", 
-            "ai/generate-image", 
-            200,
-            data=ai_image_data
-        )
+        return False
 
-    def print_summary(self):
-        """Print test summary"""
-        print("\n" + "="*60)
-        print("TEST SUMMARY")
-        print("="*60)
-        print(f"Tests run: {self.tests_run}")
-        print(f"Tests passed: {self.tests_passed}")
-        print(f"Tests failed: {self.tests_run - self.tests_passed}")
-        print(f"Success rate: {(self.tests_passed/self.tests_run)*100:.1f}%")
+    def test_image_accessibility(self):
+        """Test if template images are accessible"""
+        print(f"\n🔍 Testing Template Image Accessibility...")
         
-        print("\n📊 Detailed Results:")
-        for result in self.test_results:
-            status = "✅" if result["success"] else "❌"
-            print(f"{status} {result['test']}")
-            if not result["success"] and result["details"]:
-                print(f"   {result['details']}")
+        # Get templates first
+        try:
+            response = requests.get(f"{self.base_url}/api/templates", timeout=10)
+            if response.status_code != 200:
+                print("❌ Could not fetch templates for image testing")
+                return False
+                
+            templates = response.json()
+            accessible_images = 0
+            total_images = len(templates)
+            
+            for template in templates:
+                name = template.get('name', 'Unknown')
+                image_url = template.get('preview_image', '')
+                
+                try:
+                    img_response = requests.head(image_url, timeout=5)
+                    if img_response.status_code == 200:
+                        print(f"   ✅ {name}: Image accessible")
+                        accessible_images += 1
+                    else:
+                        print(f"   ❌ {name}: Image not accessible (Status: {img_response.status_code})")
+                except Exception as e:
+                    print(f"   ❌ {name}: Image check failed - {str(e)}")
+            
+            success_rate = (accessible_images / total_images) * 100
+            print(f"\n📊 Image Accessibility: {accessible_images}/{total_images} ({success_rate:.1f}%)")
+            
+            if accessible_images == total_images:
+                self.tests_passed += 1
+                return True
+            else:
+                return False
+                
+        except Exception as e:
+            print(f"❌ Image accessibility test failed: {str(e)}")
+            return False
 
 def main():
-    print("🚀 Starting AppNest API Testing...")
-    print(f"⏰ Test started at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print("🚀 Starting Template API Testing...")
+    print("=" * 50)
     
-    tester = AppNestAPITester()
+    tester = TemplateAPITester()
     
-    # Create test session (mock for now)
-    tester.create_test_session()
+    # Run tests
+    tests = [
+        tester.test_health_endpoint,
+        tester.test_root_endpoint, 
+        tester.test_templates_endpoint,
+        tester.test_image_accessibility
+    ]
     
-    # Run all tests
-    tester.test_health_endpoints()
-    tester.test_templates_api()
-    tester.test_community_endpoint()
-    tester.test_auth_endpoints_without_session()
-    tester.test_ai_endpoints_without_session()
-    tester.test_with_mock_session()
-    tester.test_with_real_session()
+    for test in tests:
+        test()
     
-    # Print summary
-    tester.print_summary()
+    # Print results
+    print("\n" + "=" * 50)
+    print(f"📊 Tests passed: {tester.tests_passed}/{tester.tests_run}")
     
-    # Return exit code based on results
     if tester.tests_passed == tester.tests_run:
-        print("\n🎉 All tests passed!")
+        print("🎉 All tests passed!")
         return 0
     else:
-        print(f"\n⚠️  {tester.tests_run - tester.tests_passed} tests failed")
+        print("❌ Some tests failed")
         return 1
 
 if __name__ == "__main__":
