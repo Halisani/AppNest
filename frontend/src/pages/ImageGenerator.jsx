@@ -38,6 +38,19 @@ const ImageGenerator = ({ user }) => {
       return;
     }
 
+    // Check credits first
+    const imageCost = CREDIT_COSTS.image_generation;
+    if (!hasEnoughCredits('image_generation')) {
+      toast.error(`Insufficient credits. Image generation requires ${imageCost} credits.`);
+      return;
+    }
+
+    // Deduct credits before starting
+    const success = await deductCredits('image_generation');
+    if (!success) {
+      return;
+    }
+
     setIsGenerating(true);
     setGeneratedImage(null);
 
