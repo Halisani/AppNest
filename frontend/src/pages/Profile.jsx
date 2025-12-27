@@ -35,13 +35,13 @@ const Profile = ({ user }) => {
       icon: <Palette className="w-5 h-5" />,
       title: "Appearance",
       description: "Theme and display settings",
-      gradient: "from-neon-purple to-neon-pink"
+      gradient: "from-neon-purple to-neon-cyan"
     },
     {
       icon: <Bell className="w-5 h-5" />,
       title: "Notifications",
       description: "Email and push notifications",
-      gradient: "from-neon-pink to-neon-blue"
+      gradient: "from-neon-cyan to-neon-blue"
     },
     {
       icon: <Shield className="w-5 h-5" />,
@@ -74,7 +74,7 @@ const Profile = ({ user }) => {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center shadow-glow-purple">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-purple to-neon-cyan flex items-center justify-center shadow-glow-purple">
               <Sparkles className="w-5 h-5 text-white" />
             </div>
             <span className="font-heading text-xl font-bold text-white hidden sm:block">AppNest</span>
@@ -125,15 +125,15 @@ const Profile = ({ user }) => {
           className="grid grid-cols-3 gap-4 mb-6 sm:mb-8"
         >
           <div className="glass-card p-4 sm:p-6 rounded-2xl text-center">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-neon-purple/20 to-neon-pink/20 flex items-center justify-center mx-auto mb-2">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-neon-purple/20 to-neon-cyan/20 flex items-center justify-center mx-auto mb-2">
               <Folder className="w-5 h-5 sm:w-6 sm:h-6 text-neon-purple" />
             </div>
             <p className="text-xl sm:text-2xl font-bold neon-text">0</p>
             <p className="text-xs sm:text-sm text-white/50">Apps Created</p>
           </div>
           <div className="glass-card p-4 sm:p-6 rounded-2xl text-center">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-neon-pink/20 to-neon-blue/20 flex items-center justify-center mx-auto mb-2">
-              <Zap className="w-5 h-5 sm:w-6 sm:h-6 text-neon-pink" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-neon-cyan/20 to-neon-blue/20 flex items-center justify-center mx-auto mb-2">
+              <Zap className="w-5 h-5 sm:w-6 sm:h-6 text-neon-cyan" />
             </div>
             <p className="text-xl sm:text-2xl font-bold neon-text">0</p>
             <p className="text-xs sm:text-sm text-white/50">Images Gen</p>

@@ -61,7 +61,7 @@ const Community = ({ user }) => {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center shadow-glow-purple">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-purple to-neon-cyan flex items-center justify-center shadow-glow-purple">
               <Sparkles className="w-5 h-5 text-white" />
             </div>
             <span className="font-heading text-xl font-bold text-white hidden sm:block">AppNest</span>
@@ -88,9 +88,9 @@ const Community = ({ user }) => {
           animate={{ opacity: 1, y: 0 }}
           className="glass-card rounded-2xl p-6 sm:p-8 mb-6 sm:mb-8 relative overflow-hidden"
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-neon-purple/20 via-neon-pink/20 to-neon-blue/20" />
+          <div className="absolute inset-0 bg-gradient-to-r from-neon-purple/20 via-neon-cyan/20 to-neon-blue/20" />
           <div className="relative flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center shadow-glow-purple flex-shrink-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-neon-purple to-neon-cyan flex items-center justify-center shadow-glow-purple flex-shrink-0">
               <Users className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
             </div>
             <div className="text-center sm:text-left">
@@ -108,7 +108,7 @@ const Community = ({ user }) => {
             <p className="text-xs sm:text-sm text-white/50">Public Apps</p>
           </div>
           <div className="glass-card p-4 sm:p-6 rounded-2xl text-center">
-            <Users className="w-6 h-6 text-neon-pink mx-auto mb-2" />
+            <Users className="w-6 h-6 text-neon-cyan mx-auto mb-2" />
             <p className="text-xl sm:text-2xl font-bold text-white">0</p>
             <p className="text-xs sm:text-sm text-white/50">Creators</p>
           </div>
@@ -156,7 +156,7 @@ const Community = ({ user }) => {
                 onClick={() => navigate(`/shared/${project.share_link}`)}
               >
                 {/* Preview */}
-                <div className="h-36 sm:h-40 bg-gradient-to-br from-neon-purple/20 via-neon-pink/10 to-transparent flex items-center justify-center">
+                <div className="h-36 sm:h-40 bg-gradient-to-br from-neon-purple/20 via-neon-cyan/10 to-transparent flex items-center justify-center">
                   <Sparkles className="w-12 h-12 text-neon-purple/30 group-hover:text-neon-purple/50 transition-colors" />
                 </div>
 

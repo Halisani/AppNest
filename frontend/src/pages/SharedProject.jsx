@@ -45,8 +45,8 @@ const SharedProject = () => {
     return (
       <div className="min-h-screen mesh-gradient flex items-center justify-center px-4">
         <div className="glass-card text-center max-w-md p-6 sm:p-8 rounded-2xl">
-          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-neon-pink/20 to-neon-purple/20 mx-auto mb-4 flex items-center justify-center">
-            <Sparkles className="w-10 h-10 text-neon-pink/50" />
+          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-neon-cyan/20 to-neon-purple/20 mx-auto mb-4 flex items-center justify-center">
+            <Sparkles className="w-10 h-10 text-neon-cyan/50" />
           </div>
           <h2 className="font-heading text-xl sm:text-2xl font-bold text-white mb-2">{error}</h2>
           <p className="text-white/50 mb-6 text-sm sm:text-base">This project may have been removed or made private.</p>
@@ -131,7 +131,7 @@ const SharedProject = () => {
                     key={screen.id}
                     className="flex items-center gap-3 p-3 glass rounded-xl"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center text-white font-bold text-sm">
+                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-neon-purple to-neon-cyan flex items-center justify-center text-white font-bold text-sm">
                       {index + 1}
                     </div>
                     <div>
@@ -145,7 +145,7 @@ const SharedProject = () => {
 
             {/* CTA */}
             <div className="glass-card p-4 sm:p-6 rounded-2xl relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-neon-purple/20 via-neon-pink/20 to-neon-blue/20" />
+              <div className="absolute inset-0 bg-gradient-to-r from-neon-purple/20 via-neon-cyan/20 to-neon-blue/20" />
               <div className="relative">
                 <h3 className="font-heading text-lg sm:text-xl font-bold text-white mb-2">Want to build your own?</h3>
                 <p className="text-white/60 mb-4 text-sm sm:text-base">Create amazing apps with AI in minutes!</p>

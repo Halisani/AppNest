@@ -96,7 +96,7 @@ const Dashboard = ({ user }) => {
       {/* Logo */}
       <div className="p-4 sm:p-6 border-b border-white/10">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center shadow-glow-purple">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-purple to-neon-cyan flex items-center justify-center shadow-glow-purple">
             <Sparkles className="w-5 h-5 text-white" strokeWidth={2} />
           </div>
           <span className="font-heading text-xl sm:text-2xl font-bold text-white">AppNest</span>
@@ -112,7 +112,7 @@ const Dashboard = ({ user }) => {
             data-testid={`nav-${item.label.toLowerCase().replace(" ", "-")}`}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all tap-target ${
               item.active 
-                ? "bg-gradient-to-r from-neon-purple to-neon-pink text-white shadow-glow-purple" 
+                ? "bg-gradient-to-r from-neon-purple to-neon-cyan text-white shadow-glow-purple" 
                 : "text-white/70 hover:text-white hover:bg-white/5"
             }`}
           >
@@ -256,7 +256,7 @@ const Dashboard = ({ user }) => {
             data-testid="quick-ai-builder"
             className="glass-card-hover p-4 sm:p-6 rounded-2xl flex items-center gap-4 text-left tap-target"
           >
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center shadow-glow-purple flex-shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-neon-purple to-neon-cyan flex items-center justify-center shadow-glow-purple flex-shrink-0">
               <Sparkles className="w-6 h-6 text-white" />
             </div>
             <div className="min-w-0">
@@ -290,7 +290,7 @@ const Dashboard = ({ user }) => {
             data-testid="quick-ai-images"
             className="glass-card-hover p-4 sm:p-6 rounded-2xl flex items-center gap-4 text-left tap-target sm:col-span-2 lg:col-span-1"
           >
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-neon-pink to-neon-purple flex items-center justify-center shadow-glow-pink flex-shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-neon-cyan to-neon-purple flex items-center justify-center shadow-glow-cyan flex-shrink-0">
               <Image className="w-6 h-6 text-white" />
             </div>
             <div className="min-w-0">
@@ -304,7 +304,7 @@ const Dashboard = ({ user }) => {
         {/* Stats row */}
         <div className="grid grid-cols-3 gap-4 mb-6 sm:mb-8">
           <div className="glass-card p-4 sm:p-6 rounded-2xl text-center">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-neon-purple/20 to-neon-pink/20 flex items-center justify-center mx-auto mb-2">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-neon-purple/20 to-neon-cyan/20 flex items-center justify-center mx-auto mb-2">
               <Folder className="w-5 h-5 sm:w-6 sm:h-6 text-neon-purple" />
             </div>
             <p className="text-xl sm:text-2xl font-bold text-white">{projects.length}</p>
@@ -337,7 +337,7 @@ const Dashboard = ({ user }) => {
             animate={{ opacity: 1, y: 0 }}
             className="glass-card rounded-2xl text-center py-12 sm:py-16 px-4"
           >
-            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-neon-purple/20 to-neon-pink/20 mx-auto mb-6 flex items-center justify-center">
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-neon-purple/20 to-neon-cyan/20 mx-auto mb-6 flex items-center justify-center">
               <Folder className="w-10 h-10 text-neon-purple" />
             </div>
             <h3 className="font-heading text-xl sm:text-2xl font-bold text-white mb-2">No apps yet</h3>
@@ -363,7 +363,7 @@ const Dashboard = ({ user }) => {
                 data-testid={`project-card-${project.project_id}`}
                 className="glass-card-hover rounded-2xl cursor-pointer overflow-hidden"
               >
-                <div className="h-32 sm:h-40 bg-gradient-to-br from-neon-purple/20 via-neon-pink/10 to-transparent flex items-center justify-center">
+                <div className="h-32 sm:h-40 bg-gradient-to-br from-neon-purple/20 via-neon-cyan/10 to-transparent flex items-center justify-center">
                   <Sparkles className="w-12 h-12 text-neon-purple/40" />
                 </div>
                 <div className="p-4 sm:p-6">

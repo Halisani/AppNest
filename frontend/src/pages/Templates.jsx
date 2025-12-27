@@ -18,8 +18,8 @@ const categoryIcons = {
 };
 
 const categoryGradients = {
-  ecommerce: "from-neon-purple to-neon-pink",
-  social: "from-neon-pink to-neon-blue",
+  ecommerce: "from-neon-purple to-neon-cyan",
+  social: "from-neon-cyan to-neon-blue",
   productivity: "from-neon-blue to-neon-cyan",
   health: "from-neon-cyan to-neon-green"
 };
@@ -106,7 +106,7 @@ const Templates = ({ user }) => {
             >
               <Filter className="w-5 h-5" />
             </button>
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center shadow-glow-purple">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-purple to-neon-cyan flex items-center justify-center shadow-glow-purple">
               <Sparkles className="w-5 h-5 text-white" />
             </div>
             <span className="font-heading text-lg sm:text-xl font-bold text-white hidden sm:block">AppNest</span>
@@ -125,7 +125,7 @@ const Templates = ({ user }) => {
               data-testid={`filter-${category}`}
               className={`px-4 py-2 rounded-xl font-medium transition-all capitalize whitespace-nowrap tap-target ${
                 selectedCategory === category
-                  ? "bg-gradient-to-r from-neon-purple to-neon-pink text-white shadow-glow-purple"
+                  ? "bg-gradient-to-r from-neon-purple to-neon-cyan text-white shadow-glow-purple"
                   : "glass text-white/70 hover:text-white"
               }`}
             >
@@ -154,7 +154,7 @@ const Templates = ({ user }) => {
                   onClick={() => { setSelectedCategory(category); setMobileFilterOpen(false); }}
                   className={`px-4 py-2 rounded-xl font-medium transition-all capitalize tap-target ${
                     selectedCategory === category
-                      ? "bg-gradient-to-r from-neon-purple to-neon-pink text-white"
+                      ? "bg-gradient-to-r from-neon-purple to-neon-cyan text-white"
                       : "glass text-white/70"
                   }`}
                 >

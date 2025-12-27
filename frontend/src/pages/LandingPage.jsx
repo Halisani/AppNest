@@ -18,13 +18,13 @@ const LandingPage = () => {
       icon: <Sparkles className="w-6 h-6" strokeWidth={2} />,
       title: "AI App Builder",
       description: "Describe your app in words. Watch AI build it for you.",
-      gradient: "from-neon-purple to-neon-pink"
+      gradient: "from-neon-purple to-neon-cyan"
     },
     {
       icon: <Wand2 className="w-6 h-6" strokeWidth={2} />,
       title: "AI Visual Design",
       description: "Generate stunning icons, backgrounds, and UI with AI.",
-      gradient: "from-neon-pink to-neon-blue"
+      gradient: "from-neon-cyan to-neon-blue"
     },
     {
       icon: <Layers className="w-6 h-6" strokeWidth={2} />,
@@ -55,7 +55,7 @@ const LandingPage = () => {
       <nav className="glass fixed top-0 left-0 right-0 z-50 safe-area-top">
         <div className="container-responsive py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center shadow-glow-purple">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-purple to-neon-cyan flex items-center justify-center shadow-glow-purple">
               <Sparkles className="w-5 h-5 text-white" strokeWidth={2} />
             </div>
             <span className="font-heading text-xl sm:text-2xl font-bold text-white">AppNest</span>
@@ -188,7 +188,7 @@ const LandingPage = () => {
                 <motion.div
                   animate={{ y: [0, -15, 0] }}
                   transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute -top-8 -left-8 w-24 h-24 rounded-2xl bg-gradient-to-br from-neon-purple to-neon-pink opacity-80 blur-sm"
+                  className="absolute -top-8 -left-8 w-24 h-24 rounded-2xl bg-gradient-to-br from-neon-purple to-neon-cyan opacity-80 blur-sm"
                 />
                 <motion.div
                   animate={{ y: [0, 15, 0] }}
@@ -210,7 +210,7 @@ const LandingPage = () => {
                   />
                   <div className="absolute bottom-6 left-6 right-6 glass rounded-2xl p-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center shadow-glow-purple">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-purple to-neon-cyan flex items-center justify-center shadow-glow-purple">
                         <Sparkles className="w-5 h-5 text-white" />
                       </div>
                       <div>
@@ -290,14 +290,14 @@ const LandingPage = () => {
                 title: "Describe",
                 description: "Tell us what app you want to build. Be as creative as you like!",
                 icon: <Globe className="w-6 h-6" />,
-                gradient: "from-neon-purple to-neon-pink"
+                gradient: "from-neon-purple to-neon-cyan"
               },
               {
                 step: "2",
                 title: "Generate",
                 description: "Our AI creates screens, designs, and even app icons for you.",
                 icon: <Sparkles className="w-6 h-6" />,
-                gradient: "from-neon-pink to-neon-blue"
+                gradient: "from-neon-cyan to-neon-blue"
               },
               {
                 step: "3",
@@ -346,7 +346,7 @@ const LandingPage = () => {
             className="glass-card rounded-3xl card-padding text-center relative overflow-hidden"
           >
             {/* Gradient background */}
-            <div className="absolute inset-0 bg-gradient-to-r from-neon-purple/20 via-neon-pink/20 to-neon-blue/20" />
+            <div className="absolute inset-0 bg-gradient-to-r from-neon-purple/20 via-neon-cyan/20 to-neon-blue/20" />
             
             <div className="relative z-10">
               <h2 className="font-heading text-responsive-2xl font-bold text-white mb-4 sm:mb-6">
@@ -371,7 +371,7 @@ const LandingPage = () => {
       <footer className="py-8 sm:py-12 px-4 sm:px-6 glass safe-area-bottom">
         <div className="container-responsive flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-neon-purple to-neon-cyan flex items-center justify-center">
               <Sparkles className="w-4 h-4 text-white" />
             </div>
             <span className="font-heading text-lg sm:text-xl font-bold text-white">AppNest</span>

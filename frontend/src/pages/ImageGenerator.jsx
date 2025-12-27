@@ -12,8 +12,8 @@ import { toast } from "sonner";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const styleOptions = [
-  { value: "modern", label: "Modern", gradient: "from-neon-purple to-neon-pink" },
-  { value: "playful", label: "Playful", gradient: "from-neon-pink to-neon-blue" },
+  { value: "modern", label: "Modern", gradient: "from-neon-purple to-neon-cyan" },
+  { value: "playful", label: "Playful", gradient: "from-neon-cyan to-neon-blue" },
   { value: "minimal", label: "Minimal", gradient: "from-neon-blue to-neon-cyan" },
   { value: "vibrant", label: "Vibrant", gradient: "from-neon-cyan to-neon-green" },
   { value: "professional", label: "Pro", gradient: "from-neon-green to-neon-yellow" },
@@ -111,7 +111,7 @@ const ImageGenerator = ({ user }) => {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-pink to-neon-purple flex items-center justify-center shadow-glow-pink">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-cyan to-neon-purple flex items-center justify-center shadow-glow-cyan">
               <Image className="w-5 h-5 text-white" />
             </div>
             <span className="font-heading text-xl font-bold text-white hidden sm:block">AppNest</span>
@@ -130,7 +130,7 @@ const ImageGenerator = ({ user }) => {
                 data-testid="mode-generate"
                 className={`flex-1 py-3 rounded-xl font-bold transition-all tap-target ${
                   mode === "generate" 
-                    ? "bg-gradient-to-r from-neon-purple to-neon-pink text-white shadow-glow-purple" 
+                    ? "bg-gradient-to-r from-neon-purple to-neon-cyan text-white shadow-glow-purple" 
                     : "glass text-white/70 hover:text-white"
                 }`}
               >
@@ -142,7 +142,7 @@ const ImageGenerator = ({ user }) => {
                 data-testid="mode-edit"
                 className={`flex-1 py-3 rounded-xl font-bold transition-all tap-target ${
                   mode === "edit" 
-                    ? "bg-gradient-to-r from-neon-pink to-neon-blue text-white shadow-glow-pink" 
+                    ? "bg-gradient-to-r from-neon-cyan to-neon-blue text-white shadow-glow-cyan" 
                     : "glass text-white/70 hover:text-white"
                 }`}
               >
@@ -204,7 +204,7 @@ const ImageGenerator = ({ user }) => {
               {mode === "generate" && (
                 <div className="mb-4">
                   <label className="block font-bold text-white mb-3 flex items-center gap-2">
-                    <Palette className="w-5 h-5 text-neon-pink" />
+                    <Palette className="w-5 h-5 text-neon-cyan" />
                     Style
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -247,7 +247,7 @@ const ImageGenerator = ({ user }) => {
             </div>
 
             {/* Tips */}
-            <div className="glass-card p-4 sm:p-6 rounded-2xl bg-gradient-to-br from-neon-purple/10 to-neon-pink/10">
+            <div className="glass-card p-4 sm:p-6 rounded-2xl bg-gradient-to-br from-neon-purple/10 to-neon-cyan/10">
               <h3 className="font-bold text-white mb-2 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-neon-yellow" />
                 Tips for great results
@@ -266,7 +266,7 @@ const ImageGenerator = ({ user }) => {
               {isGenerating ? (
                 <div className="flex-1 flex flex-col items-center justify-center">
                   <div className="relative">
-                    <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-neon-purple/20 to-neon-pink/20 flex items-center justify-center">
+                    <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-neon-purple/20 to-neon-cyan/20 flex items-center justify-center">
                       <Loader2 className="w-10 h-10 text-neon-purple animate-spin" />
                     </div>
                     <div className="pulse-ring border-2 border-neon-purple rounded-full" />
@@ -310,8 +310,8 @@ const ImageGenerator = ({ user }) => {
                 </>
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center text-center px-4">
-                  <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-neon-pink/20 to-neon-purple/20 flex items-center justify-center mb-4">
-                    <Image className="w-12 h-12 text-neon-pink/50" />
+                  <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-neon-cyan/20 to-neon-purple/20 flex items-center justify-center mb-4">
+                    <Image className="w-12 h-12 text-neon-cyan/50" />
                   </div>
                   <h3 className="font-heading text-lg sm:text-xl font-bold text-white mb-2">
                     Your image will appear here

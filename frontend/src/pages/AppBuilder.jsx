@@ -366,11 +366,11 @@ const AppBuilder = ({ user }) => {
           
           <Tabs defaultValue="ai" className="w-full">
             <TabsList className="w-full glass rounded-xl mb-4 p-1">
-              <TabsTrigger value="ai" className="flex-1 data-[state=active]:bg-gradient-to-r data-[state=active]:from-neon-purple data-[state=active]:to-neon-pink rounded-lg" data-testid="tab-ai">
+              <TabsTrigger value="ai" className="flex-1 data-[state=active]:bg-gradient-to-r data-[state=active]:from-neon-purple data-[state=active]:to-neon-cyan rounded-lg" data-testid="tab-ai">
                 <Wand2 className="w-4 h-4 mr-2" />
                 AI
               </TabsTrigger>
-              <TabsTrigger value="components" className="flex-1 data-[state=active]:bg-gradient-to-r data-[state=active]:from-neon-purple data-[state=active]:to-neon-pink rounded-lg" data-testid="tab-components">
+              <TabsTrigger value="components" className="flex-1 data-[state=active]:bg-gradient-to-r data-[state=active]:from-neon-purple data-[state=active]:to-neon-cyan rounded-lg" data-testid="tab-components">
                 <Plus className="w-4 h-4 mr-2" />
                 Add
               </TabsTrigger>
@@ -443,7 +443,7 @@ const AppBuilder = ({ user }) => {
                 data-testid={`screen-tab-${index}`}
                 className={`px-4 py-2 rounded-xl font-medium transition-all whitespace-nowrap tap-target ${
                   selectedScreen === index 
-                    ? "bg-gradient-to-r from-neon-purple to-neon-pink text-white shadow-glow-purple" 
+                    ? "bg-gradient-to-r from-neon-purple to-neon-cyan text-white shadow-glow-purple" 
                     : "glass text-white/70 hover:text-white"
                 }`}
               >
