@@ -24,7 +24,7 @@ const styleOptions = [
 const ImageGenerator = ({ user }) => {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
-  const { credits, useCredits: deductCredits, hasEnoughCredits } = useCredits();
+  const { refreshCredits } = useCredits();
   const [prompt, setPrompt] = useState("");
   const [style, setStyle] = useState("modern");
   const [isGenerating, setIsGenerating] = useState(false);
