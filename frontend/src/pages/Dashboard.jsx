@@ -6,6 +6,7 @@ import { Button } from "../components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../components/ui/dialog";
 import { Input } from "../components/ui/input";
 import { toast } from "sonner";
+import ThemeSwitcher from "../components/ThemeSwitcher";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -136,6 +137,7 @@ const Dashboard = ({ user }) => {
           </div>
         </div>
         <div className="flex gap-2">
+          <ThemeSwitcher />
           <Button
             variant="outline"
             size="sm"
