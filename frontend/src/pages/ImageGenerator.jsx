@@ -123,14 +123,14 @@ const ImageGenerator = ({ user }) => {
             </Button>
             <div>
               <h1 className="font-heading text-xl sm:text-2xl font-bold text-white">AI Image Generator</h1>
-              <p className="text-xs sm:text-sm text-white/50 hidden sm:block">Create stunning visuals with AI</p>
+              <p className="text-xs sm:text-sm text-white/50 hidden sm:block">{CREDIT_COSTS.image_generation} credits per image</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <CreditsDisplay />
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-cyan to-neon-purple flex items-center justify-center shadow-glow-cyan">
               <Image className="w-5 h-5 text-white" />
             </div>
-            <span className="font-heading text-xl font-bold text-white hidden sm:block">AppNest</span>
           </div>
         </div>
       </header>
