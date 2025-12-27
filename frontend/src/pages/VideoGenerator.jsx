@@ -4,13 +4,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   Sparkles, ArrowLeft, Upload, Play, Download, 
   Wand2, Clock, Zap, Globe, Film, Image, 
-  Camera, Video, Layers, Star, Check, Crown, RefreshCw,
+  Camera, Video, Star, Check, Crown, RefreshCw,
   Palette, Settings, AlertCircle
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Textarea } from "../components/ui/textarea";
 import { toast } from "sonner";
-import { useCredits, CREDIT_COSTS } from "../context/CreditsContext";
+import { useCredits } from "../context/CreditsContext";
 import CreditsDisplay from "../components/CreditsDisplay";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
