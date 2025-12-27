@@ -669,7 +669,7 @@ const AppBuilder = ({ user }) => {
         <main className="flex-1 p-4 sm:p-8 flex flex-col items-center justify-start overflow-y-auto">
           {/* Screen tabs */}
           <div className="flex items-center gap-2 mb-6 overflow-x-auto max-w-full pb-2 hide-scrollbar">
-            {project.screens.map((screen, index) => (
+            {screens.map((screen, index) => (
               <button
                 key={screen.id}
                 onClick={() => setSelectedScreen(index)}
@@ -690,7 +690,7 @@ const AppBuilder = ({ user }) => {
 
           {/* Phone mockup */}
           <div className="phone-mockup w-[280px] sm:w-[320px] mx-auto">
-            <div className="phone-screen p-4" style={{ backgroundColor: project.theme.backgroundColor }}>
+            <div className="phone-screen p-4" style={{ backgroundColor: project.theme?.backgroundColor || '#030305' }}>
               <div className="w-20 h-5 bg-black rounded-full mx-auto mb-4"></div>
               
               <DndContext
