@@ -126,7 +126,7 @@ const ImageGenerator = ({ user }) => {
             </Button>
             <div>
               <h1 className="font-heading text-xl sm:text-2xl font-bold text-white">AI Image Generator</h1>
-              <p className="text-xs sm:text-sm text-white/50 hidden sm:block">{CREDIT_COSTS.image_generation} credits per image</p>
+              <p className="text-xs sm:text-sm text-white/50 hidden sm:block">Free • Unlimited</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
