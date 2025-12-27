@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Sparkles, ArrowLeft, Users, Clock, Eye, Heart, Search } from "lucide-react";
+import { Sparkles, ArrowLeft, Users, Clock, Eye, Search, TrendingUp } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 
@@ -39,43 +39,46 @@ const Community = ({ user }) => {
   );
 
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-screen mesh-gradient">
+      {/* Grid overlay */}
+      <div className="fixed inset-0 grid-pattern pointer-events-none" />
+      
       {/* Header */}
-      <header className="bg-white border-b-2 border-ink px-6 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
+      <header className="glass fixed top-0 left-0 right-0 z-40 px-4 sm:px-6 py-4 safe-area-top">
+        <div className="container-responsive flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-4">
             <Button
               variant="ghost"
               onClick={() => navigate("/dashboard")}
               data-testid="back-btn"
-              className="border-2 border-ink rounded-lg"
+              className="btn-glass p-2 sm:px-4"
             >
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <div>
-              <h1 className="font-fredoka text-2xl font-bold text-ink">Community</h1>
-              <p className="text-sm text-ink/60">Explore apps made by others</p>
+              <h1 className="font-heading text-xl sm:text-2xl font-bold text-white">Community</h1>
+              <p className="text-xs sm:text-sm text-white/50 hidden sm:block">Explore apps made by others</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-brand-purple rounded-xl border-2 border-ink shadow-hard-sm flex items-center justify-center">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center shadow-glow-purple">
               <Sparkles className="w-5 h-5 text-white" />
             </div>
-            <span className="font-fredoka text-xl font-bold text-ink">AppNest</span>
+            <span className="font-heading text-xl font-bold text-white hidden sm:block">AppNest</span>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-6 py-8">
+      <main className="container-responsive pt-24 sm:pt-28 pb-8 relative">
         {/* Search */}
-        <div className="relative mb-8">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-ink/40" />
+        <div className="relative mb-6 sm:mb-8">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/30" />
           <Input
             placeholder="Search community apps..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             data-testid="search-input"
-            className="pl-12 border-2 border-ink rounded-xl py-3"
+            className="pl-12 input-glass text-white"
           />
         </div>
 
@@ -83,31 +86,51 @@ const Community = ({ user }) => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="card-hard bg-gradient-to-r from-brand-purple to-brand-pink text-white mb-8"
+          className="glass-card rounded-2xl p-6 sm:p-8 mb-6 sm:mb-8 relative overflow-hidden"
         >
-          <div className="flex items-center gap-6">
-            <div className="w-20 h-20 bg-white/20 rounded-2xl flex items-center justify-center">
-              <Users className="w-10 h-10 text-white" />
+          <div className="absolute inset-0 bg-gradient-to-r from-neon-purple/20 via-neon-pink/20 to-neon-blue/20" />
+          <div className="relative flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center shadow-glow-purple flex-shrink-0">
+              <Users className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
             </div>
-            <div>
-              <h2 className="font-fredoka text-3xl font-bold mb-2">Community Showcase</h2>
-              <p className="text-white/80">Get inspired by apps created by fellow builders</p>
+            <div className="text-center sm:text-left">
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-white mb-2">Community Showcase</h2>
+              <p className="text-white/60 text-sm sm:text-base">Get inspired by apps created by fellow builders</p>
             </div>
           </div>
         </motion.div>
 
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-4 mb-6 sm:mb-8">
+          <div className="glass-card p-4 sm:p-6 rounded-2xl text-center">
+            <TrendingUp className="w-6 h-6 text-neon-purple mx-auto mb-2" />
+            <p className="text-xl sm:text-2xl font-bold text-white">{projects.length}</p>
+            <p className="text-xs sm:text-sm text-white/50">Public Apps</p>
+          </div>
+          <div className="glass-card p-4 sm:p-6 rounded-2xl text-center">
+            <Users className="w-6 h-6 text-neon-pink mx-auto mb-2" />
+            <p className="text-xl sm:text-2xl font-bold text-white">0</p>
+            <p className="text-xs sm:text-sm text-white/50">Creators</p>
+          </div>
+          <div className="glass-card p-4 sm:p-6 rounded-2xl text-center">
+            <Eye className="w-6 h-6 text-neon-cyan mx-auto mb-2" />
+            <p className="text-xl sm:text-2xl font-bold text-white">0</p>
+            <p className="text-xs sm:text-sm text-white/50">Views</p>
+          </div>
+        </div>
+
         {/* Projects grid */}
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
-            <div className="animate-spin rounded-full h-12 w-12 border-4 border-brand-purple border-t-transparent"></div>
+            <div className="spinner-neon h-12 w-12"></div>
           </div>
         ) : filteredProjects.length === 0 ? (
-          <div className="card-hard text-center py-16">
-            <Users className="w-16 h-16 text-ink/20 mx-auto mb-4" />
-            <h3 className="font-fredoka text-xl font-bold text-ink mb-2">
+          <div className="glass-card text-center py-12 sm:py-16 rounded-2xl">
+            <Users className="w-16 h-16 text-white/10 mx-auto mb-4" />
+            <h3 className="font-heading text-xl font-bold text-white mb-2">
               {searchTerm ? "No apps found" : "No public apps yet"}
             </h3>
-            <p className="text-ink/60 mb-6">
+            <p className="text-white/50 mb-6 text-sm sm:text-base px-4">
               {searchTerm 
                 ? "Try a different search term" 
                 : "Be the first to share your creation!"}
@@ -115,13 +138,13 @@ const Community = ({ user }) => {
             <Button
               onClick={() => navigate("/builder")}
               data-testid="create-first-btn"
-              className="bg-brand-purple text-white border-2 border-ink rounded-full px-6 py-3 font-bold hover:-translate-y-1 hover:shadow-hard transition-all"
+              className="btn-neon text-white"
             >
               Create & Share
             </Button>
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {filteredProjects.map((project, index) => (
               <motion.div
                 key={project.project_id}
@@ -129,34 +152,33 @@ const Community = ({ user }) => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
                 data-testid={`community-card-${project.project_id}`}
-                className="card-interactive group"
+                className="glass-card-hover rounded-2xl overflow-hidden group cursor-pointer"
+                onClick={() => navigate(`/shared/${project.share_link}`)}
               >
                 {/* Preview */}
-                <div className="h-40 bg-gradient-to-br from-brand-purple/20 via-brand-pink/20 to-brand-yellow/20 rounded-lg mb-4 flex items-center justify-center group-hover:scale-[1.02] transition-transform">
-                  <Sparkles className="w-12 h-12 text-brand-purple/40" />
+                <div className="h-36 sm:h-40 bg-gradient-to-br from-neon-purple/20 via-neon-pink/10 to-transparent flex items-center justify-center">
+                  <Sparkles className="w-12 h-12 text-neon-purple/30 group-hover:text-neon-purple/50 transition-colors" />
                 </div>
 
                 {/* Info */}
-                <h3 className="font-fredoka text-xl font-bold text-ink mb-1">{project.name}</h3>
-                <p className="text-ink/60 text-sm mb-4 line-clamp-2">{project.description}</p>
-                
-                <div className="flex items-center justify-between text-sm text-ink/50">
-                  <div className="flex items-center gap-4">
+                <div className="p-4 sm:p-6">
+                  <h3 className="font-heading text-lg sm:text-xl font-bold text-white mb-1 truncate">{project.name}</h3>
+                  <p className="text-white/50 text-sm mb-4 line-clamp-2">{project.description}</p>
+                  
+                  <div className="flex items-center justify-between text-sm text-white/30">
                     <span className="flex items-center gap-1">
                       <Clock className="w-4 h-4" />
                       {new Date(project.created_at).toLocaleDateString()}
                     </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      data-testid={`view-${project.project_id}`}
+                      className="text-neon-purple hover:bg-neon-purple/10 p-2"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </Button>
                   </div>
-                  <Button
-                    onClick={() => navigate(`/shared/${project.share_link}`)}
-                    variant="ghost"
-                    size="sm"
-                    data-testid={`view-${project.project_id}`}
-                    className="text-brand-purple hover:bg-brand-purple/10"
-                  >
-                    <Eye className="w-4 h-4 mr-1" />
-                    View
-                  </Button>
                 </div>
               </motion.div>
             ))}
