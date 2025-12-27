@@ -175,6 +175,25 @@ const VideoGenerator = ({ user }) => {
 
       if (!response.ok) {
         const error = await response.json();
+        
+        // Handle specific error codes
+        if (response.status === 402) {
+          // Insufficient balance
+          toast.error("⚠️ Insufficient balance for video generation. Please add credits to your Emergent account.", {
+            duration: 8000,
+            description: "Go to Profile → Universal Key → Add Balance"
+          });
+          setGenerationProgress(0);
+          setGenerationStatus("Insufficient balance");
+          refreshCredits();
+          return;
+        } else if (response.status === 429) {
+          toast.error("Rate limit exceeded. Please try again in a few minutes.");
+          setGenerationProgress(0);
+          setGenerationStatus("");
+          return;
+        }
+        
         throw new Error(error.detail || "Video generation failed");
       }
 
@@ -201,7 +220,14 @@ const VideoGenerator = ({ user }) => {
       setGenerationProgress(0);
       setGenerationStatus("");
       console.error("Video generation error:", error);
-      toast.error(error.message || "Failed to generate video");
+      
+      // Show user-friendly error message
+      const errorMsg = error.message || "Failed to generate video";
+      if (errorMsg.includes("insufficient") || errorMsg.includes("balance")) {
+        toast.error("⚠️ Insufficient balance. Please add credits to your Emergent account.");
+      } else {
+        toast.error(errorMsg);
+      }
     } finally {
       setIsGenerating(false);
     }
