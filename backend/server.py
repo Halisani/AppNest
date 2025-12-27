@@ -502,21 +502,21 @@ async def get_templates():
     templates = await db.templates.find({}, {"_id": 0}).to_list(50)
     
     if not templates:
-        # Seed with default templates
+        # Seed with default templates - Modern realistic images
         default_templates = [
             {
                 "template_id": "tmpl_ecommerce",
                 "name": "E-Commerce Store",
                 "description": "Complete online shopping experience with product listings, cart, and checkout",
                 "category": "ecommerce",
-                "preview_image": "https://images.unsplash.com/photo-1663153206192-6d0e4c9570dd?w=400",
+                "preview_image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&h=300&fit=crop",
                 "screens": [
                     {"id": "home", "name": "Home", "type": "home", "components": []},
                     {"id": "products", "name": "Products", "type": "list", "components": []},
                     {"id": "cart", "name": "Cart", "type": "list", "components": []},
                     {"id": "checkout", "name": "Checkout", "type": "form", "components": []}
                 ],
-                "theme": {"primaryColor": "#6366F1", "backgroundColor": "#FDFBF7"},
+                "theme": {"primaryColor": "#6366F1", "backgroundColor": "#030305"},
                 "popularity": 150
             },
             {
@@ -524,13 +524,13 @@ async def get_templates():
                 "name": "Social Network",
                 "description": "Social media app with posts, profiles, and messaging",
                 "category": "social",
-                "preview_image": "https://images.unsplash.com/photo-1663153204573-1e6581da098f?w=400",
+                "preview_image": "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=400&h=300&fit=crop",
                 "screens": [
                     {"id": "feed", "name": "Feed", "type": "list", "components": []},
                     {"id": "profile", "name": "Profile", "type": "detail", "components": []},
                     {"id": "messages", "name": "Messages", "type": "list", "components": []}
                 ],
-                "theme": {"primaryColor": "#F472B6", "backgroundColor": "#FDFBF7"},
+                "theme": {"primaryColor": "#8B5CF6", "backgroundColor": "#030305"},
                 "popularity": 120
             },
             {
@@ -538,13 +538,13 @@ async def get_templates():
                 "name": "Task Manager",
                 "description": "Productivity app with tasks, lists, and reminders",
                 "category": "productivity",
-                "preview_image": "https://images.unsplash.com/photo-1722528490197-fcad1006e762?w=400",
+                "preview_image": "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=400&h=300&fit=crop",
                 "screens": [
                     {"id": "tasks", "name": "Tasks", "type": "list", "components": []},
                     {"id": "add_task", "name": "Add Task", "type": "form", "components": []},
                     {"id": "settings", "name": "Settings", "type": "settings", "components": []}
                 ],
-                "theme": {"primaryColor": "#86EFAC", "backgroundColor": "#FDFBF7"},
+                "theme": {"primaryColor": "#10B981", "backgroundColor": "#030305"},
                 "popularity": 100
             },
             {
@@ -552,14 +552,42 @@ async def get_templates():
                 "name": "Fitness Tracker",
                 "description": "Health and fitness app with workouts and progress tracking",
                 "category": "health",
-                "preview_image": "https://images.unsplash.com/photo-1646015047570-891526ba5259?w=400",
+                "preview_image": "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400&h=300&fit=crop",
                 "screens": [
                     {"id": "dashboard", "name": "Dashboard", "type": "home", "components": []},
                     {"id": "workouts", "name": "Workouts", "type": "list", "components": []},
                     {"id": "progress", "name": "Progress", "type": "detail", "components": []}
                 ],
-                "theme": {"primaryColor": "#FDE047", "backgroundColor": "#FDFBF7"},
+                "theme": {"primaryColor": "#F59E0B", "backgroundColor": "#030305"},
                 "popularity": 80
+            },
+            {
+                "template_id": "tmpl_finance",
+                "name": "Finance Dashboard",
+                "description": "Personal finance tracker with budgets, expenses, and analytics",
+                "category": "finance",
+                "preview_image": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=300&fit=crop",
+                "screens": [
+                    {"id": "overview", "name": "Overview", "type": "home", "components": []},
+                    {"id": "transactions", "name": "Transactions", "type": "list", "components": []},
+                    {"id": "analytics", "name": "Analytics", "type": "detail", "components": []}
+                ],
+                "theme": {"primaryColor": "#06B6D4", "backgroundColor": "#030305"},
+                "popularity": 95
+            },
+            {
+                "template_id": "tmpl_restaurant",
+                "name": "Restaurant & Food",
+                "description": "Food ordering app with menu, orders, and delivery tracking",
+                "category": "food",
+                "preview_image": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=300&fit=crop",
+                "screens": [
+                    {"id": "menu", "name": "Menu", "type": "list", "components": []},
+                    {"id": "cart", "name": "Cart", "type": "list", "components": []},
+                    {"id": "orders", "name": "Orders", "type": "list", "components": []}
+                ],
+                "theme": {"primaryColor": "#EF4444", "backgroundColor": "#030305"},
+                "popularity": 110
             }
         ]
         
