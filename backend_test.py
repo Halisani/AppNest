@@ -418,7 +418,7 @@ class NestAIAPITester:
             return False
 
     def test_nestai_assistant_chat_endpoint(self):
-        """Test if NestAI assistant chat endpoint exists"""
+        """Test if NestAI assistant chat endpoint exists and returns proper JSON error"""
         print(f"\n🔍 Testing NestAI Assistant Chat Endpoint...")
         
         test_data = {
@@ -435,9 +435,20 @@ class NestAIAPITester:
             self.tests_run += 1
             
             if response.status_code == 401:
-                self.tests_passed += 1
-                print(f"✅ NestAI chat endpoint exists and is protected (401 Unauthorized)")
-                return True
+                # Check if response is valid JSON with 'detail' field
+                try:
+                    json_response = response.json()
+                    if 'detail' in json_response:
+                        self.tests_passed += 1
+                        print(f"✅ NestAI chat endpoint returns proper JSON error with 'detail' field")
+                        print(f"   Detail: {json_response['detail']}")
+                        return True
+                    else:
+                        print(f"❌ JSON response missing 'detail' field: {json_response}")
+                        return False
+                except Exception as e:
+                    print(f"❌ Response is not valid JSON: {response.text[:200]}")
+                    return False
             elif response.status_code == 422:
                 self.tests_passed += 1
                 print(f"✅ NestAI chat endpoint exists (422 Validation Error)")
