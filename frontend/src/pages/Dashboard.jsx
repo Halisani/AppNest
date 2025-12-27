@@ -296,7 +296,7 @@ const Dashboard = ({ user }) => {
             whileTap={{ scale: 0.98 }}
             onClick={() => navigate("/image-generator")}
             data-testid="quick-ai-images"
-            className="glass-card-hover p-4 sm:p-6 rounded-2xl flex items-center gap-4 text-left tap-target sm:col-span-2 lg:col-span-1"
+            className="glass-card-hover p-4 sm:p-6 rounded-2xl flex items-center gap-4 text-left tap-target"
           >
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-neon-cyan to-neon-purple flex items-center justify-center shadow-glow-cyan flex-shrink-0">
               <Image className="w-6 h-6 text-white" />
@@ -304,6 +304,26 @@ const Dashboard = ({ user }) => {
             <div className="min-w-0">
               <p className="font-bold text-white">AI Images</p>
               <p className="text-sm text-white/50">Generate visuals</p>
+            </div>
+            <ChevronRight className="w-5 h-5 text-white/30 ml-auto flex-shrink-0" />
+          </motion.button>
+
+          <motion.button
+            whileHover={{ y: -4 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => navigate("/video-generator")}
+            data-testid="quick-ai-video"
+            className="glass-card-hover p-4 sm:p-6 rounded-2xl flex items-center gap-4 text-left tap-target relative overflow-hidden"
+          >
+            <div className="absolute top-2 right-2 text-[10px] px-1.5 py-0.5 rounded-full bg-gradient-to-r from-rose-500 to-orange-500 text-white font-bold">
+              NEW
+            </div>
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-500 via-purple-500 to-cyan-500 flex items-center justify-center shadow-glow-purple flex-shrink-0">
+              <Video className="w-6 h-6 text-white" />
+            </div>
+            <div className="min-w-0">
+              <p className="font-bold text-white">AI Video</p>
+              <p className="text-sm text-white/50">Image to video</p>
             </div>
             <ChevronRight className="w-5 h-5 text-white/30 ml-auto flex-shrink-0" />
           </motion.button>
