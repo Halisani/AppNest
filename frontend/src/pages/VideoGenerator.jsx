@@ -307,7 +307,7 @@ const VideoGenerator = ({ user }) => {
                     SORA 2
                   </span>
                 </h1>
-                <p className="text-xs text-white/50 hidden sm:block">Powered by OpenAI Sora 2 • {CREDIT_COSTS.video_generation} credits per video</p>
+                <p className="text-xs text-white/50 hidden sm:block">Powered by OpenAI Sora 2 • Free</p>
               </div>
             </div>
           </div>
