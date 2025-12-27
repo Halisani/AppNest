@@ -20,22 +20,22 @@ module.exports = {
                         '3xl': '1.5rem'
                 },
                 colors: {
-                        // Dark theme base
+                        // Dark theme base - deeper blacks
                         dark: {
-                                900: '#0a0a0f',
-                                800: '#12121a',
-                                700: '#1a1a25',
-                                600: '#22222f',
-                                500: '#2a2a3a'
+                                900: '#030305',
+                                800: '#07070a',
+                                700: '#0b0b10',
+                                600: '#101016',
+                                500: '#14141c'
                         },
-                        // Neon accent colors
+                        // Neon accent colors - tech focused, no pink
                         neon: {
-                                purple: '#a855f7',
-                                pink: '#ec4899',
-                                blue: '#3b82f6',
-                                cyan: '#06b6d4',
-                                green: '#22c55e',
-                                yellow: '#eab308'
+                                purple: '#6d28d9',
+                                blue: '#1d4ed8',
+                                cyan: '#0e7490',
+                                green: '#047857',
+                                teal: '#0f766e',
+                                orange: '#c2410c'
                         },
                         // Glass colors
                         glass: {
