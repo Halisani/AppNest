@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Sparkles, Layers, Wand2, Share2, ArrowRight, ChevronRight } from "lucide-react";
+import { Sparkles, Layers, Wand2, Share2, ArrowRight, Zap, Globe, Smartphone, ChevronRight, Menu, X } from "lucide-react";
 import { Button } from "../components/ui/button";
 
 const LandingPage = () => {
   const [isHovering, setIsHovering] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
   const handleLogin = () => {
@@ -14,101 +15,164 @@ const LandingPage = () => {
 
   const features = [
     {
-      icon: <Sparkles className="w-8 h-8" strokeWidth={2.5} />,
+      icon: <Sparkles className="w-6 h-6" strokeWidth={2} />,
       title: "AI App Builder",
       description: "Describe your app in words. Watch AI build it for you.",
-      color: "bg-brand-purple",
-      bgColor: "bg-pastel-purple"
+      gradient: "from-neon-purple to-neon-pink"
     },
     {
-      icon: <Wand2 className="w-8 h-8" strokeWidth={2.5} />,
+      icon: <Wand2 className="w-6 h-6" strokeWidth={2} />,
       title: "AI Visual Design",
       description: "Generate stunning icons, backgrounds, and UI with AI.",
-      color: "bg-brand-pink",
-      bgColor: "bg-pastel-pink"
+      gradient: "from-neon-pink to-neon-blue"
     },
     {
-      icon: <Layers className="w-8 h-8" strokeWidth={2.5} />,
+      icon: <Layers className="w-6 h-6" strokeWidth={2} />,
       title: "Template Library",
       description: "Start from beautiful templates. Customize everything.",
-      color: "bg-brand-green",
-      bgColor: "bg-pastel-green"
+      gradient: "from-neon-blue to-neon-cyan"
     },
     {
-      icon: <Share2 className="w-8 h-8" strokeWidth={2.5} />,
+      icon: <Share2 className="w-6 h-6" strokeWidth={2} />,
       title: "One-Click Export",
       description: "Export as web app or download the code. It's yours.",
-      color: "bg-brand-yellow",
-      bgColor: "bg-pastel-yellow"
+      gradient: "from-neon-cyan to-neon-green"
     }
   ];
 
+  const stats = [
+    { value: "10K+", label: "Apps Created" },
+    { value: "50K+", label: "Users" },
+    { value: "99%", label: "Satisfaction" }
+  ];
+
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-screen mesh-gradient overflow-hidden">
+      {/* Grid overlay */}
+      <div className="fixed inset-0 grid-pattern pointer-events-none" />
+      
       {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-cream/80 backdrop-blur-md border-b-2 border-ink">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-brand-purple rounded-xl border-2 border-ink shadow-hard-sm flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-white" strokeWidth={2.5} />
+      <nav className="glass fixed top-0 left-0 right-0 z-50 safe-area-top">
+        <div className="container-responsive py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center shadow-glow-purple">
+              <Sparkles className="w-5 h-5 text-white" strokeWidth={2} />
             </div>
-            <span className="font-fredoka text-2xl font-bold text-ink">AppNest</span>
+            <span className="font-heading text-xl sm:text-2xl font-bold text-white">AppNest</span>
           </div>
+          
+          {/* Desktop nav */}
+          <div className="hidden md:flex items-center gap-6">
+            <a href="#features" className="text-white/70 hover:text-white transition-colors">Features</a>
+            <a href="#how-it-works" className="text-white/70 hover:text-white transition-colors">How it Works</a>
+          </div>
+          
           <Button
             onClick={handleLogin}
             data-testid="nav-login-btn"
-            className="bg-brand-purple text-white border-2 border-ink rounded-full px-6 py-2 font-bold hover:-translate-y-1 hover:shadow-hard transition-all"
+            className="hidden sm:flex btn-neon text-white"
           >
             Get Started
           </Button>
+          
+          {/* Mobile menu button */}
+          <button 
+            className="md:hidden glass p-2 rounded-xl"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            data-testid="mobile-menu-btn"
+          >
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
         </div>
+        
+        {/* Mobile menu */}
+        {mobileMenuOpen && (
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="md:hidden glass-card mx-4 mb-4 p-4 rounded-2xl"
+          >
+            <div className="flex flex-col gap-4">
+              <a href="#features" className="text-white/70 hover:text-white transition-colors py-2">Features</a>
+              <a href="#how-it-works" className="text-white/70 hover:text-white transition-colors py-2">How it Works</a>
+              <Button onClick={handleLogin} className="btn-neon text-white w-full">
+                Get Started
+              </Button>
+            </div>
+          </motion.div>
+        )}
       </nav>
 
       {/* Hero Section */}
-      <section className="pt-32 pb-20 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+      <section className="pt-24 sm:pt-32 pb-16 sm:pb-20 px-4 sm:px-6 relative">
+        <div className="container-responsive">
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             {/* Left: Text */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
+              className="text-center lg:text-left"
             >
-              <span className="inline-flex items-center gap-2 bg-brand-yellow border-2 border-ink rounded-full px-4 py-1 text-sm font-bold mb-6 shadow-hard-sm">
-                <Sparkles className="w-4 h-4" />
-                AI-Powered App Builder
-              </span>
-              <h1 className="font-fredoka text-5xl md:text-7xl font-bold text-ink leading-tight mb-6">
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="inline-flex items-center gap-2 glass px-4 py-2 rounded-full text-sm font-medium mb-6"
+              >
+                <Zap className="w-4 h-4 text-neon-yellow" />
+                <span className="text-white/80">AI-Powered App Builder</span>
+              </motion.div>
+              
+              <h1 className="font-heading text-responsive-3xl font-bold text-white leading-tight mb-6">
                 Build apps with
-                <span className="gradient-text"> AI magic</span>
+                <span className="neon-text block sm:inline"> AI magic</span>
               </h1>
-              <p className="text-lg text-ink/70 mb-8 max-w-lg font-outfit">
+              
+              <p className="text-responsive-base text-white/60 mb-8 max-w-lg mx-auto lg:mx-0">
                 Describe your dream app. Watch it come to life. No coding required. 
                 Perfect for creators of all ages.
               </p>
-              <div className="flex flex-wrap gap-4">
+              
+              <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                 <Button
                   onClick={handleLogin}
                   data-testid="hero-get-started-btn"
                   onMouseEnter={() => setIsHovering(true)}
                   onMouseLeave={() => setIsHovering(false)}
-                  className="bg-brand-purple text-white border-2 border-ink rounded-full px-8 py-4 text-lg font-bold hover:-translate-y-1 hover:shadow-hard transition-all flex items-center gap-2"
+                  className="btn-neon text-white text-lg py-6 px-8"
                 >
                   Start Building Free
                   <motion.span
                     animate={{ x: isHovering ? 4 : 0 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <ArrowRight className="w-5 h-5" />
+                    <ArrowRight className="w-5 h-5 ml-2" />
                   </motion.span>
                 </Button>
+                
                 <Button
                   variant="outline"
                   data-testid="hero-see-examples-btn"
-                  className="bg-white text-ink border-2 border-ink rounded-full px-8 py-4 text-lg font-bold hover:bg-brand-yellow hover:-translate-y-1 hover:shadow-hard transition-all"
+                  className="btn-glass text-white text-lg py-6 px-8"
                 >
                   See Examples
                 </Button>
+              </div>
+              
+              {/* Stats */}
+              <div className="flex justify-center lg:justify-start gap-8 mt-12">
+                {stats.map((stat, i) => (
+                  <motion.div 
+                    key={stat.label}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 + i * 0.1 }}
+                    className="text-center"
+                  >
+                    <p className="text-2xl sm:text-3xl font-bold neon-text">{stat.value}</p>
+                    <p className="text-sm text-white/50">{stat.label}</p>
+                  </motion.div>
+                ))}
               </div>
             </motion.div>
 
@@ -117,41 +181,41 @@ const LandingPage = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="relative"
+              className="relative hidden lg:block"
             >
               <div className="relative">
-                {/* Floating shapes */}
+                {/* Floating orbs */}
+                <motion.div
+                  animate={{ y: [0, -15, 0] }}
+                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                  className="absolute -top-8 -left-8 w-24 h-24 rounded-2xl bg-gradient-to-br from-neon-purple to-neon-pink opacity-80 blur-sm"
+                />
+                <motion.div
+                  animate={{ y: [0, 15, 0] }}
+                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+                  className="absolute -bottom-6 -right-6 w-20 h-20 rounded-full bg-gradient-to-br from-neon-blue to-neon-cyan opacity-80 blur-sm"
+                />
                 <motion.div
                   animate={{ y: [0, -10, 0] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute -top-8 -left-8 w-24 h-24 bg-brand-yellow border-2 border-ink rounded-2xl shadow-hard z-10"
-                />
-                <motion.div
-                  animate={{ y: [0, 10, 0] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-                  className="absolute -bottom-6 -right-6 w-20 h-20 bg-brand-pink border-2 border-ink rounded-full shadow-hard z-10"
-                />
-                <motion.div
-                  animate={{ y: [0, -8, 0] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                  className="absolute top-1/4 -right-12 w-16 h-16 bg-brand-green border-2 border-ink rounded-lg shadow-hard z-10 rotate-12"
+                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                  className="absolute top-1/4 -right-12 w-16 h-16 rounded-lg bg-gradient-to-br from-neon-green to-neon-cyan opacity-80 blur-sm rotate-12"
                 />
 
-                {/* Main image card */}
-                <div className="card-hard relative z-20 overflow-hidden">
+                {/* Main card */}
+                <div className="glass-card rounded-3xl overflow-hidden relative z-10 p-1">
                   <img
                     src="https://images.unsplash.com/photo-1722528490197-fcad1006e762?w=600"
                     alt="AppNest Preview"
-                    className="w-full h-auto rounded-lg"
+                    className="w-full h-auto rounded-2xl"
                   />
-                  <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-sm border-2 border-ink rounded-xl p-4 shadow-hard-sm">
+                  <div className="absolute bottom-6 left-6 right-6 glass rounded-2xl p-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-brand-purple rounded-lg flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center shadow-glow-purple">
                         <Sparkles className="w-5 h-5 text-white" />
                       </div>
                       <div>
-                        <p className="font-bold text-ink">Your app is ready!</p>
-                        <p className="text-sm text-ink/70">Generated in 30 seconds</p>
+                        <p className="font-bold text-white">Your app is ready!</p>
+                        <p className="text-sm text-white/60">Generated in 30 seconds</p>
                       </div>
                     </div>
                   </div>
@@ -160,26 +224,29 @@ const LandingPage = () => {
             </motion.div>
           </div>
         </div>
+        
+        {/* Decorative gradient blur */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-neon-purple/20 rounded-full blur-[120px] pointer-events-none" />
       </section>
 
       {/* Features Section */}
-      <section className="py-20 px-6 bg-white border-y-2 border-ink">
-        <div className="max-w-7xl mx-auto">
+      <section id="features" className="section-padding px-4 sm:px-6 relative">
+        <div className="container-responsive">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-16"
+            className="text-center mb-12 sm:mb-16"
           >
-            <h2 className="font-fredoka text-4xl md:text-5xl font-bold text-ink mb-4">
+            <h2 className="font-heading text-responsive-2xl font-bold text-white mb-4">
               Everything you need to build
             </h2>
-            <p className="text-lg text-ink/70 max-w-2xl mx-auto">
+            <p className="text-responsive-base text-white/60 max-w-2xl mx-auto">
               From idea to app in minutes. Our AI handles the complex stuff while you focus on creativity.
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="feature-grid">
             {features.map((feature, index) => (
               <motion.div
                 key={feature.title}
@@ -188,15 +255,13 @@ const LandingPage = () => {
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
                 data-testid={`feature-card-${index}`}
-                className="card-interactive group"
+                className="glass-card-hover rounded-2xl card-padding group"
               >
-                <div className={`w-14 h-14 ${feature.bgColor} rounded-xl border-2 border-ink shadow-hard-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                  <div className={`${feature.color} text-white rounded-lg p-2`}>
-                    {feature.icon}
-                  </div>
+                <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${feature.gradient} flex items-center justify-center mb-4 group-hover:shadow-glow-purple transition-shadow duration-300`}>
+                  {feature.icon}
                 </div>
-                <h3 className="font-fredoka text-xl font-bold text-ink mb-2">{feature.title}</h3>
-                <p className="text-ink/70">{feature.description}</p>
+                <h3 className="font-heading text-lg sm:text-xl font-bold text-white mb-2">{feature.title}</h3>
+                <p className="text-white/60 text-sm sm:text-base">{feature.description}</p>
               </motion.div>
             ))}
           </div>
@@ -204,39 +269,42 @@ const LandingPage = () => {
       </section>
 
       {/* How it Works */}
-      <section className="py-20 px-6">
-        <div className="max-w-7xl mx-auto">
+      <section id="how-it-works" className="section-padding px-4 sm:px-6 relative">
+        <div className="container-responsive">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-16"
+            className="text-center mb-12 sm:mb-16"
           >
-            <h2 className="font-fredoka text-4xl md:text-5xl font-bold text-ink mb-4">
+            <h2 className="font-heading text-responsive-2xl font-bold text-white mb-4">
               How it works
             </h2>
-            <p className="text-lg text-ink/70">Three simple steps to your dream app</p>
+            <p className="text-responsive-base text-white/60">Three simple steps to your dream app</p>
           </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {[
               {
                 step: "1",
                 title: "Describe",
                 description: "Tell us what app you want to build. Be as creative as you like!",
-                color: "bg-brand-purple"
+                icon: <Globe className="w-6 h-6" />,
+                gradient: "from-neon-purple to-neon-pink"
               },
               {
                 step: "2",
                 title: "Generate",
                 description: "Our AI creates screens, designs, and even app icons for you.",
-                color: "bg-brand-pink"
+                icon: <Sparkles className="w-6 h-6" />,
+                gradient: "from-neon-pink to-neon-blue"
               },
               {
                 step: "3",
                 title: "Export",
                 description: "Download your app or share it with a link. It's that easy!",
-                color: "bg-brand-green"
+                icon: <Smartphone className="w-6 h-6" />,
+                gradient: "from-neon-blue to-neon-cyan"
               }
             ].map((item, index) => (
               <motion.div
@@ -246,20 +314,22 @@ const LandingPage = () => {
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
                 data-testid={`step-${item.step}`}
-                className="relative"
+                className="glass-card rounded-2xl card-padding text-center relative"
               >
                 {index < 2 && (
-                  <div className="hidden md:block absolute top-16 left-full w-full">
-                    <ChevronRight className="w-8 h-8 text-ink/30 -ml-4" />
+                  <div className="hidden lg:block absolute top-1/2 -right-4 transform -translate-y-1/2 z-10">
+                    <ChevronRight className="w-8 h-8 text-white/20" />
                   </div>
                 )}
-                <div className="card-hard text-center">
-                  <div className={`w-16 h-16 ${item.color} rounded-full border-2 border-ink shadow-hard mx-auto mb-4 flex items-center justify-center`}>
-                    <span className="font-fredoka text-2xl font-bold text-white">{item.step}</span>
-                  </div>
-                  <h3 className="font-fredoka text-2xl font-bold text-ink mb-2">{item.title}</h3>
-                  <p className="text-ink/70">{item.description}</p>
+                
+                <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${item.gradient} mx-auto mb-4 flex items-center justify-center shadow-glow-purple`}>
+                  {item.icon}
                 </div>
+                <div className="absolute top-4 right-4 w-8 h-8 rounded-full glass flex items-center justify-center">
+                  <span className="font-heading font-bold text-white">{item.step}</span>
+                </div>
+                <h3 className="font-heading text-xl sm:text-2xl font-bold text-white mb-2">{item.title}</h3>
+                <p className="text-white/60">{item.description}</p>
               </motion.div>
             ))}
           </div>
@@ -267,40 +337,46 @@ const LandingPage = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 px-6 bg-brand-purple border-y-2 border-ink">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="section-padding px-4 sm:px-6 relative">
+        <div className="container-responsive">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
+            className="glass-card rounded-3xl card-padding text-center relative overflow-hidden"
           >
-            <h2 className="font-fredoka text-4xl md:text-5xl font-bold text-white mb-6">
-              Ready to build your app?
-            </h2>
-            <p className="text-white/80 text-lg mb-8">
-              Join thousands of creators building apps without code.
-            </p>
-            <Button
-              onClick={handleLogin}
-              data-testid="cta-start-btn"
-              className="bg-white text-ink border-2 border-ink rounded-full px-10 py-4 text-lg font-bold hover:bg-brand-yellow hover:-translate-y-1 hover:shadow-hard transition-all"
-            >
-              Start Building — It's Free
-            </Button>
+            {/* Gradient background */}
+            <div className="absolute inset-0 bg-gradient-to-r from-neon-purple/20 via-neon-pink/20 to-neon-blue/20" />
+            
+            <div className="relative z-10">
+              <h2 className="font-heading text-responsive-2xl font-bold text-white mb-4 sm:mb-6">
+                Ready to build your app?
+              </h2>
+              <p className="text-white/70 text-responsive-base mb-6 sm:mb-8 max-w-xl mx-auto">
+                Join thousands of creators building apps without code.
+              </p>
+              <Button
+                onClick={handleLogin}
+                data-testid="cta-start-btn"
+                className="btn-neon text-white text-lg py-6 px-10"
+              >
+                Start Building — It's Free
+              </Button>
+            </div>
           </motion.div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="py-12 px-6 bg-cream border-t-2 border-ink">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-brand-purple rounded-lg border-2 border-ink shadow-hard-sm flex items-center justify-center">
+      <footer className="py-8 sm:py-12 px-4 sm:px-6 glass safe-area-bottom">
+        <div className="container-responsive flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-neon-purple to-neon-pink flex items-center justify-center">
               <Sparkles className="w-4 h-4 text-white" />
             </div>
-            <span className="font-fredoka text-xl font-bold text-ink">AppNest</span>
+            <span className="font-heading text-lg sm:text-xl font-bold text-white">AppNest</span>
           </div>
-          <p className="text-ink/60">© 2025 AppNest. Built with AI magic.</p>
+          <p className="text-white/40 text-sm">© 2025 AppNest. Built with AI magic.</p>
         </div>
       </footer>
     </div>
