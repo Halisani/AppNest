@@ -173,31 +173,30 @@ const VideoGenerator = ({ user }) => {
       clearInterval(progressInterval);
       clearInterval(statusInterval);
 
+      // Read response body once
+      const data = await response.json();
+
       if (!response.ok) {
-        const error = await response.json();
-        
         // Handle specific error codes
         if (response.status === 402) {
-          // Insufficient balance
           toast.error("⚠️ Insufficient balance for video generation. Please add credits to your Emergent account.", {
             duration: 8000,
-            description: "Go to Profile → Universal Key → Add Balance"
           });
           setGenerationProgress(0);
           setGenerationStatus("Insufficient balance");
+          setIsGenerating(false);
           refreshCredits();
           return;
         } else if (response.status === 429) {
           toast.error("Rate limit exceeded. Please try again in a few minutes.");
           setGenerationProgress(0);
           setGenerationStatus("");
+          setIsGenerating(false);
           return;
         }
         
-        throw new Error(error.detail || "Video generation failed");
+        throw new Error(data.detail || "Video generation failed");
       }
-
-      const data = await response.json();
       
       if (data.success && data.video_base64) {
         setGenerationProgress(100);
@@ -208,11 +207,11 @@ const VideoGenerator = ({ user }) => {
         const url = URL.createObjectURL(videoBlob);
         setVideoUrl(url);
         setGeneratedVideo(data);
-        refreshCredits(); // Refresh credits from server
+        refreshCredits();
         
         toast.success("🎬 Video generated successfully with Sora 2!");
       } else {
-        throw new Error("No video data received");
+        throw new Error(data.detail || "No video data received");
       }
     } catch (error) {
       clearInterval(progressInterval);
