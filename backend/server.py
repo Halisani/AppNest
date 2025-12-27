@@ -698,13 +698,9 @@ async def assistant_chat(request: Request, data: AssistantChatRequest):
     user = await require_auth(request)
     
     try:
-        from emergentintegrations.llm.chat import LlmChat, UserMessage, MessageRole
+        from emergentintegrations.llm.chat import LlmChat, UserMessage
         
-        # Initialize chat with extended context
-        chat = LlmChat(
-            api_key=os.environ['EMERGENT_LLM_KEY'],
-            model="claude-sonnet-4-20250514",
-            system_prompt=data.system_prompt or """You are NestAI, an exceptionally intelligent and helpful AI assistant built into AppNest. You excel at:
+        system_message = data.system_prompt or """You are NestAI, an exceptionally intelligent and helpful AI assistant built into AppNest. You excel at:
 
 1. **Creative Writing**: Crafting compelling stories, articles, scripts, poetry, and any form of creative content. You can write entire books, detailed reports, and engaging narratives.
 
@@ -725,15 +721,26 @@ Key traits:
 - When creating long content (like books), provide complete, polished output
 - Be creative, insightful, and genuinely helpful
 - Support any language the user prefers"""
+
+        # Create unique session for this conversation
+        session_id = data.conversation_id or f"conv_{uuid.uuid4().hex[:12]}"
+        
+        # Build initial messages from history
+        initial_messages = []
+        for msg in (data.history or []):
+            role = "user" if msg.get('role') == 'user' else "assistant"
+            initial_messages.append({"role": role, "content": msg.get('content', '')})
+        
+        # Initialize chat
+        chat = LlmChat(
+            api_key=os.environ['EMERGENT_LLM_KEY'],
+            session_id=session_id,
+            system_message=system_message,
+            initial_messages=initial_messages if initial_messages else None
         )
         
-        # Build conversation history
-        messages = []
-        
-        # Add history
-        for msg in (data.history or []):
-            role = MessageRole.USER if msg.get('role') == 'user' else MessageRole.ASSISTANT
-            messages.append({"role": role, "content": msg.get('content', '')})
+        # Set model to Claude Sonnet 4
+        chat = chat.with_model('anthropic', 'claude-sonnet-4-20250514')
         
         # Process attachments if any
         attachment_context = ""
@@ -757,20 +764,17 @@ Key traits:
         # Web search context
         web_context = ""
         if data.web_search:
-            try:
-                # Simple web search simulation - in production, integrate real search API
-                web_context = "\n[Web Search Enabled - I'll provide up-to-date information based on my knowledge]\n"
-            except Exception as e:
-                logger.warning(f"Web search error: {e}")
+            web_context = "\n[Web Search Enabled - Provide up-to-date information based on your knowledge]\n"
         
         # Combine message with context
         full_message = f"{web_context}{attachment_context}{data.message}"
         
         # Send message and get response
-        response = await chat.send_message(full_message)
+        user_msg = UserMessage(text=full_message)
+        response = await chat.send_message(user_msg)
         
         # Generate or use existing conversation ID
-        conversation_id = data.conversation_id or f"conv_{uuid.uuid4().hex[:12]}"
+        conversation_id = session_id
         
         # Store conversation in database
         await db.assistant_conversations.update_one(
