@@ -92,7 +92,7 @@ const Profile = ({ user }) => {
           <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
             <div className="relative">
               <img
-                src={user?.picture || `https://ui-avatars.com/api/?name=${user?.name}&background=a855f7&color=fff&size=128`}
+                src={user?.picture || `https://ui-avatars.com/api/?name=${user?.name}&background=6d28d9&color=fff&size=128`}
                 alt={user?.name}
                 data-testid="profile-avatar"
                 className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl ring-4 ring-neon-purple/30 shadow-glow-purple"

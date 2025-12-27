@@ -227,8 +227,8 @@ const renderPreviewComponent = (comp, theme) => {
         <button 
           className="w-full py-3 px-4 rounded-xl font-bold text-white"
           style={{ 
-            background: `linear-gradient(135deg, ${comp.props?.color || theme?.primaryColor || "#a855f7"}, ${theme?.accentColor || "#ec4899"})`,
-            boxShadow: `0 0 20px ${comp.props?.color || theme?.primaryColor || "#a855f7"}40`
+            background: `linear-gradient(135deg, ${comp.props?.color || theme?.primaryColor || "#6d28d9"}, ${theme?.accentColor || "#0e7490"})`,
+            boxShadow: `0 0 20px ${comp.props?.color || theme?.primaryColor || "#6d28d9"}40`
           }}
         >
           {comp.props?.label}
