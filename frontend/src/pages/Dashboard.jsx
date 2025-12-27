@@ -120,6 +120,11 @@ const Dashboard = ({ user }) => {
           >
             {item.icon}
             {item.label}
+            {item.isNew && (
+              <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-gradient-to-r from-rose-500 to-orange-500 text-white font-bold">
+                NEW
+              </span>
+            )}
           </button>
         ))}
       </nav>
