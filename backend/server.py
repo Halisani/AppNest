@@ -178,6 +178,7 @@ async def create_session(request: Request, response: Response):
             "email": data["email"],
             "name": data["name"],
             "picture": data.get("picture"),
+            "credits": 1000,  # Initial credits for all features
             "created_at": datetime.now(timezone.utc).isoformat()
         }
         await db.users.insert_one(new_user)
