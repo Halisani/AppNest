@@ -172,10 +172,10 @@ class VideoGeneratorAPITester:
             return False
 
 def main():
-    print("🚀 Starting Template API Testing...")
+    print("🚀 Starting Video Generator API Testing...")
     print("=" * 50)
     
-    tester = TemplateAPITester()
+    tester = VideoGeneratorAPITester()
     
     # Run tests
     tests = [
