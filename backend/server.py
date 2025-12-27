@@ -562,7 +562,8 @@ async def get_templates():
         ]
         
         await db.templates.insert_many(default_templates)
-        templates = default_templates
+        # Re-fetch without _id to avoid ObjectId serialization issues
+        templates = await db.templates.find({}, {"_id": 0}).to_list(50)
     
     return templates
 
