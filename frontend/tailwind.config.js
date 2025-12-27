@@ -8,24 +8,40 @@ module.exports = {
   theme: {
         extend: {
                 fontFamily: {
-                        'fredoka': ['Fredoka', 'sans-serif'],
-                        'outfit': ['Outfit', 'sans-serif'],
+                        'heading': ['Space Grotesk', 'sans-serif'],
+                        'body': ['Inter', 'sans-serif'],
                         'mono': ['JetBrains Mono', 'monospace']
                 },
                 borderRadius: {
                         lg: 'var(--radius)',
                         md: 'calc(var(--radius) - 2px)',
-                        sm: 'calc(var(--radius) - 4px)'
+                        sm: 'calc(var(--radius) - 4px)',
+                        '2xl': '1rem',
+                        '3xl': '1.5rem'
                 },
                 colors: {
-                        cream: '#FDFBF7',
-                        ink: '#18181B',
-                        brand: {
-                                purple: '#6366F1',
-                                yellow: '#FDE047',
-                                pink: '#F472B6',
-                                green: '#86EFAC',
-                                blue: '#93C5FD'
+                        // Dark theme base
+                        dark: {
+                                900: '#0a0a0f',
+                                800: '#12121a',
+                                700: '#1a1a25',
+                                600: '#22222f',
+                                500: '#2a2a3a'
+                        },
+                        // Neon accent colors
+                        neon: {
+                                purple: '#a855f7',
+                                pink: '#ec4899',
+                                blue: '#3b82f6',
+                                cyan: '#06b6d4',
+                                green: '#22c55e',
+                                yellow: '#eab308'
+                        },
+                        // Glass colors
+                        glass: {
+                                white: 'rgba(255, 255, 255, 0.1)',
+                                light: 'rgba(255, 255, 255, 0.05)',
+                                border: 'rgba(255, 255, 255, 0.15)'
                         },
                         background: 'hsl(var(--background))',
                         foreground: 'hsl(var(--foreground))',
@@ -69,9 +85,28 @@ module.exports = {
                         }
                 },
                 boxShadow: {
-                        'hard': '4px 4px 0px 0px rgba(24,24,27,1)',
-                        'hard-hover': '6px 6px 0px 0px rgba(24,24,27,1)',
-                        'hard-sm': '2px 2px 0px 0px rgba(24,24,27,1)'
+                        // Neumorphism shadows
+                        'neu-sm': '4px 4px 8px rgba(0, 0, 0, 0.3), -4px -4px 8px rgba(255, 255, 255, 0.05)',
+                        'neu-md': '8px 8px 16px rgba(0, 0, 0, 0.3), -8px -8px 16px rgba(255, 255, 255, 0.05)',
+                        'neu-inset': 'inset 4px 4px 8px rgba(0, 0, 0, 0.3), inset -4px -4px 8px rgba(255, 255, 255, 0.05)',
+                        // Neon glow shadows
+                        'glow-purple': '0 0 20px rgba(168, 85, 247, 0.5), 0 0 40px rgba(168, 85, 247, 0.3)',
+                        'glow-pink': '0 0 20px rgba(236, 72, 153, 0.5), 0 0 40px rgba(236, 72, 153, 0.3)',
+                        'glow-blue': '0 0 20px rgba(59, 130, 246, 0.5), 0 0 40px rgba(59, 130, 246, 0.3)',
+                        'glow-cyan': '0 0 20px rgba(6, 182, 212, 0.5), 0 0 40px rgba(6, 182, 212, 0.3)',
+                        'glow-sm': '0 0 10px rgba(168, 85, 247, 0.3)',
+                        // Glass shadow
+                        'glass': '0 8px 32px rgba(0, 0, 0, 0.3)'
+                },
+                backdropBlur: {
+                        'glass': '20px',
+                        'glass-lg': '40px'
+                },
+                backgroundImage: {
+                        'gradient-dark': 'linear-gradient(135deg, #0a0a0f 0%, #1a1a25 50%, #12121a 100%)',
+                        'gradient-radial': 'radial-gradient(ellipse at center, #1a1a25 0%, #0a0a0f 100%)',
+                        'gradient-neon': 'linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #3b82f6 100%)',
+                        'gradient-glass': 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)'
                 },
                 keyframes: {
                         'accordion-down': {
@@ -86,16 +121,36 @@ module.exports = {
                                 '0%, 100%': { transform: 'translateY(0)' },
                                 '50%': { transform: 'translateY(-10px)' }
                         },
-                        'pulse-soft': {
-                                '0%, 100%': { opacity: 1 },
-                                '50%': { opacity: 0.8 }
+                        'pulse-glow': {
+                                '0%, 100%': { boxShadow: '0 0 20px rgba(168, 85, 247, 0.5)' },
+                                '50%': { boxShadow: '0 0 40px rgba(168, 85, 247, 0.8)' }
+                        },
+                        'shimmer': {
+                                '0%': { backgroundPosition: '-200% 0' },
+                                '100%': { backgroundPosition: '200% 0' }
+                        },
+                        'fade-in-up': {
+                                '0%': { opacity: '0', transform: 'translateY(20px)' },
+                                '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        'scale-in': {
+                                '0%': { opacity: '0', transform: 'scale(0.95)' },
+                                '100%': { opacity: '1', transform: 'scale(1)' }
+                        },
+                        'glow-pulse': {
+                                '0%, 100%': { opacity: '1' },
+                                '50%': { opacity: '0.5' }
                         }
                 },
                 animation: {
                         'accordion-down': 'accordion-down 0.2s ease-out',
                         'accordion-up': 'accordion-up 0.2s ease-out',
                         'float': 'float 3s ease-in-out infinite',
-                        'pulse-soft': 'pulse-soft 2s ease-in-out infinite'
+                        'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+                        'shimmer': 'shimmer 2s linear infinite',
+                        'fade-in-up': 'fade-in-up 0.5s ease-out',
+                        'scale-in': 'scale-in 0.3s ease-out',
+                        'glow-pulse': 'glow-pulse 2s ease-in-out infinite'
                 }
         }
   },

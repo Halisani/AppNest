@@ -1,142 +1,164 @@
-/* AppNest Custom Styles */
-
-/* Hard shadow button hover effect */
-.btn-hard {
-    @apply bg-brand-purple text-white border-2 border-ink rounded-full px-8 py-3 font-bold transition-all duration-200;
-}
-
-.btn-hard:hover {
-    @apply -translate-y-1;
-    box-shadow: 4px 4px 0px 0px rgba(24, 24, 27, 1);
-}
-
-.btn-secondary {
-    @apply bg-white text-ink border-2 border-ink rounded-full px-8 py-3 font-bold transition-all duration-200;
-}
-
-.btn-secondary:hover {
-    @apply bg-brand-yellow -translate-y-1;
-    box-shadow: 4px 4px 0px 0px rgba(24, 24, 27, 1);
-}
-
-/* Card styles */
-.card-hard {
-    @apply bg-white border-2 border-ink rounded-xl p-6;
-    box-shadow: 4px 4px 0px 0px rgba(24, 24, 27, 1);
-}
-
-.card-interactive {
-    @apply bg-white border-2 border-ink rounded-xl p-6 transition-all duration-200 cursor-pointer;
-    box-shadow: 4px 4px 0px 0px rgba(24, 24, 27, 1);
-}
-
-.card-interactive:hover {
-    @apply -translate-y-1;
-    box-shadow: 6px 6px 0px 0px rgba(24, 24, 27, 1);
-}
-
-/* Input styles */
-.input-hard {
-    @apply bg-white border-2 border-ink rounded-lg px-4 py-3 font-medium placeholder:text-gray-400 focus:ring-2 focus:ring-brand-purple focus:ring-offset-2 focus:outline-none;
-}
-
-/* Floating animation */
-@keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-}
-
-.animate-float {
-    animation: float 3s ease-in-out infinite;
-}
-
-.animate-float-delayed {
-    animation: float 3s ease-in-out infinite;
-    animation-delay: 0.5s;
-}
-
-.animate-float-delayed-2 {
-    animation: float 3s ease-in-out infinite;
-    animation-delay: 1s;
-}
-
-/* Gradient text */
-.gradient-text {
-    background: linear-gradient(135deg, #6366F1 0%, #F472B6 50%, #FDE047 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-/* Page transitions */
-.page-enter {
-    opacity: 0;
-    transform: translateY(20px);
-}
-
-.page-enter-active {
-    opacity: 1;
-    transform: translateY(0);
-    transition: opacity 300ms, transform 300ms;
-}
-
-/* Navigation active state */
-.nav-link {
-    @apply px-4 py-2 rounded-lg font-medium transition-all duration-200;
-}
-
-.nav-link:hover {
-    @apply bg-gray-100;
-}
-
-.nav-link.active {
-    @apply bg-brand-purple text-white;
-}
+/* AppNest Dark Glassmorphism Theme */
 
 /* Phone mockup for preview */
 .phone-mockup {
-    @apply bg-ink rounded-[2.5rem] p-2;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    @apply rounded-[2.5rem] p-2;
+    background: linear-gradient(135deg, #2a2a3a 0%, #1a1a25 100%);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .phone-screen {
-    @apply bg-white rounded-[2rem] overflow-hidden;
+    @apply rounded-[2rem] overflow-hidden;
     aspect-ratio: 9/19.5;
 }
 
-/* Builder canvas */
-.builder-canvas {
-    @apply bg-white border-2 border-dashed border-gray-300 rounded-xl min-h-[500px] transition-colors duration-200;
+/* Loading spinner with neon effect */
+.spinner-neon {
+    @apply animate-spin rounded-full border-4;
+    border-color: rgba(168, 85, 247, 0.2);
+    border-top-color: #a855f7;
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
 }
 
-.builder-canvas.drag-over {
-    @apply border-brand-purple bg-brand-purple/5;
+/* Stat cards with glow */
+.stat-card {
+    @apply glass-card p-6 rounded-2xl text-center;
 }
 
-/* Component palette */
+.stat-card:nth-child(1) { --glow-color: #a855f7; }
+.stat-card:nth-child(2) { --glow-color: #ec4899; }
+.stat-card:nth-child(3) { --glow-color: #3b82f6; }
+
+.stat-card:hover {
+    box-shadow: 0 0 30px rgba(var(--glow-color), 0.3);
+}
+
+/* Navigation with glass effect */
+.nav-glass {
+    @apply glass fixed top-0 left-0 right-0 z-50;
+}
+
+/* Sidebar styling */
+.sidebar-glass {
+    @apply glass-card fixed left-0 top-0 bottom-0 w-64 flex flex-col;
+}
+
+/* Mobile menu button */
+.mobile-menu-btn {
+    @apply lg:hidden fixed top-4 left-4 z-50 glass p-2 rounded-xl;
+}
+
+/* Responsive container */
+.container-responsive {
+    @apply w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+/* Data visualization card */
+.data-card {
+    @apply glass-card p-6 rounded-2xl;
+}
+
+.data-bar {
+    @apply h-2 rounded-full bg-gradient-to-r from-neon-purple to-neon-pink;
+}
+
+/* Feature grid */
+.feature-grid {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6;
+}
+
+/* Component palette in builder */
 .component-item {
-    @apply flex flex-col items-center justify-center p-4 bg-white border-2 border-ink rounded-xl cursor-grab transition-all duration-200;
-    box-shadow: 2px 2px 0px 0px rgba(24, 24, 27, 1);
-}
-
-.component-item:hover {
-    @apply -translate-y-0.5;
-    box-shadow: 3px 3px 0px 0px rgba(24, 24, 27, 1);
+    @apply glass-card-hover flex flex-col items-center justify-center p-4 rounded-xl cursor-grab;
 }
 
 .component-item:active {
-    @apply translate-y-0;
-    box-shadow: 1px 1px 0px 0px rgba(24, 24, 27, 1);
+    cursor: grabbing;
+    transform: scale(0.98);
 }
 
-/* Loading spinner */
-.spinner {
-    @apply animate-spin rounded-full border-4 border-brand-purple border-t-transparent;
+/* Template card */
+.template-card {
+    @apply glass-card overflow-hidden rounded-2xl transition-all duration-300;
 }
 
-/* Pastel backgrounds for variety */
-.bg-pastel-purple { background-color: #E0E7FF; }
-.bg-pastel-pink { background-color: #FCE7F3; }
-.bg-pastel-yellow { background-color: #FEF9C3; }
-.bg-pastel-green { background-color: #DCFCE7; }
-.bg-pastel-blue { background-color: #DBEAFE; }
+.template-card:hover {
+    @apply transform -translate-y-2;
+    box-shadow: 0 20px 40px rgba(168, 85, 247, 0.2);
+}
+
+/* Responsive text sizes */
+@layer utilities {
+    .text-responsive-xs { @apply text-xs sm:text-sm; }
+    .text-responsive-sm { @apply text-sm sm:text-base; }
+    .text-responsive-base { @apply text-base sm:text-lg; }
+    .text-responsive-lg { @apply text-lg sm:text-xl md:text-2xl; }
+    .text-responsive-xl { @apply text-xl sm:text-2xl md:text-3xl; }
+    .text-responsive-2xl { @apply text-2xl sm:text-3xl md:text-4xl lg:text-5xl; }
+    .text-responsive-3xl { @apply text-3xl sm:text-4xl md:text-5xl lg:text-6xl; }
+}
+
+/* Mobile-first responsive padding */
+@layer utilities {
+    .section-padding { @apply py-12 sm:py-16 lg:py-20; }
+    .card-padding { @apply p-4 sm:p-6 lg:p-8; }
+}
+
+/* Animations */
+@keyframes gradient-shift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.animate-gradient {
+    background-size: 200% 200%;
+    animation: gradient-shift 3s ease infinite;
+}
+
+/* Pulse ring animation */
+.pulse-ring {
+    @apply absolute inset-0 rounded-full;
+    animation: pulse-ring 2s ease-out infinite;
+}
+
+@keyframes pulse-ring {
+    0% {
+        transform: scale(0.8);
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.7);
+    }
+    100% {
+        transform: scale(1.2);
+        opacity: 0;
+        box-shadow: 0 0 0 20px rgba(168, 85, 247, 0);
+    }
+}
+
+/* Hide scrollbar but keep functionality */
+.hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+/* Touch-friendly tap targets for mobile */
+@media (max-width: 768px) {
+    .tap-target {
+        min-height: 44px;
+        min-width: 44px;
+    }
+}
+
+/* Safe area insets for mobile devices */
+@supports (padding-top: env(safe-area-inset-top)) {
+    .safe-area-top {
+        padding-top: env(safe-area-inset-top);
+    }
+    .safe-area-bottom {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
