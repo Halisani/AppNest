@@ -189,7 +189,7 @@ const VideoGenerator = ({ user }) => {
         const url = URL.createObjectURL(videoBlob);
         setVideoUrl(url);
         setGeneratedVideo(data);
-        setCredits(prev => ({ ...prev, used: prev.used + 1 }));
+        refreshCredits(); // Refresh credits from server
         
         toast.success("🎬 Video generated successfully with Sora 2!");
       } else {
