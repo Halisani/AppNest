@@ -159,12 +159,14 @@ function AppRouter() {
 function App() {
   return (
     <ThemeProvider>
-      <div className="App">
-        <Toaster position="top-right" />
-        <BrowserRouter>
-          <AppRouter />
-        </BrowserRouter>
-      </div>
+      <CreditsProvider>
+        <div className="App">
+          <Toaster position="top-right" />
+          <BrowserRouter>
+            <AppRouter />
+          </BrowserRouter>
+        </div>
+      </CreditsProvider>
     </ThemeProvider>
   );
 }
