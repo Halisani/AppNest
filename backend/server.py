@@ -96,6 +96,13 @@ class ImageEditRequest(BaseModel):
     prompt: str
     image_base64: str
 
+class VideoGenerateRequest(BaseModel):
+    prompt: str
+    image_base64: Optional[str] = None  # Optional image for image-to-video
+    duration: int = 12  # 4, 8, or 12 seconds
+    size: str = "1792x1024"  # Best cinematic quality
+    model: str = "sora-2"  # sora-2 or sora-2-pro
+
 # ============== AUTH HELPERS ==============
 
 async def get_current_user(request: Request) -> Optional[User]:
