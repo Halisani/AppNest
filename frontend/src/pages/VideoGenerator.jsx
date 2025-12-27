@@ -18,7 +18,7 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const VideoGenerator = ({ user }) => {
   const navigate = useNavigate();
   const videoRef = useRef(null);
-  const { credits, useCredits: deductCredits, hasEnoughCredits, refreshCredits } = useCredits();
+  const { refreshCredits } = useCredits();
   const [uploadedImage, setUploadedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [imageBase64, setImageBase64] = useState(null);
