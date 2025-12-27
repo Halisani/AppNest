@@ -323,47 +323,6 @@ const AppBuilder = ({ user }) => {
     }
   }, [projectId, navigate]);
 
-  const fetchProject = async () => {
-    try {
-      const response = await fetch(`${API}/projects/${projectId}`, {
-        credentials: "include"
-      });
-      if (response.ok) {
-        const data = await response.json();
-        // Ensure project has proper structure with default screens if missing
-        const normalizedProject = {
-          ...data,
-          screens: data.screens && data.screens.length > 0 
-            ? data.screens.map(screen => ({
-                ...screen,
-                components: screen.components || []
-              }))
-            : [{
-                id: "screen_1",
-                name: "Home",
-                type: "home",
-                components: []
-              }],
-          theme: {
-            primaryColor: "#6d28d9",
-            backgroundColor: "#030305",
-            textColor: "#ffffff",
-            accentColor: "#0e7490",
-            ...data.theme
-          }
-        };
-        setProject(normalizedProject);
-      } else {
-        toast.error("Project not found");
-        navigate("/dashboard");
-      }
-    } catch (error) {
-      toast.error("Failed to load project");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const saveProject = async () => {
     setIsSaving(true);
     try {
