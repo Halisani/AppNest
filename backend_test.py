@@ -278,6 +278,7 @@ def main():
     tester.test_auth_endpoints_without_session()
     tester.test_ai_endpoints_without_session()
     tester.test_with_mock_session()
+    tester.test_with_real_session()
     
     # Print summary
     tester.print_summary()
