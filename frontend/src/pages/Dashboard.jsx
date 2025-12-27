@@ -90,6 +90,7 @@ const Dashboard = ({ user }) => {
     { icon: <Layers className="w-5 h-5" />, label: "Templates", path: "/templates" },
     { icon: <Users className="w-5 h-5" />, label: "Community", path: "/community" },
     { icon: <Image className="w-5 h-5" />, label: "AI Images", path: "/image-generator" },
+    { icon: <Video className="w-5 h-5" />, label: "AI Video", path: "/video-generator", isNew: true },
   ];
 
   const SidebarContent = () => (
