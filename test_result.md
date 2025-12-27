@@ -101,3 +101,188 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: |
+  Build AppNest - an AI-powered app builder with drag-and-drop editing, real-time preview, 
+  theme switching (Dark/OLED Black), Google auth, AI generation using Claude Sonnet, 
+  image generation using Nano Banana.
+
+backend:
+  - task: "Health API"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Health endpoint working correctly"
+
+  - task: "Templates API"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Templates API returning 4 templates correctly"
+
+  - task: "Projects CRUD API"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "testing"
+        comment: "Previous iteration showed 520 error on project creation"
+
+  - task: "AI App Generation"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 1
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "testing"
+        comment: "AI generation timeout issues reported"
+
+  - task: "Auth Session API"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "Backend auth works with valid session token"
+
+frontend:
+  - task: "Landing Page"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/LandingPage.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Landing page loads with dark glassmorphism theme"
+
+  - task: "Theme Switcher Component"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/ThemeSwitcher.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "ThemeSwitcher created with dark/OLED modes, integrated in Dashboard and AppBuilder"
+
+  - task: "Theme Context"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/context/ThemeContext.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "ThemeContext with CSS variables, localStorage persistence implemented"
+
+  - task: "Drag and Drop in AppBuilder"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/AppBuilder.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "AppBuilder rewritten with @dnd-kit for drag-and-drop, SortableContext, real-time preview"
+
+  - task: "Component Editor Panel"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/AppBuilder.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "ComponentEditor panel for editing component props in real-time"
+
+  - task: "Dashboard Page"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Dashboard.jsx"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "testing"
+        comment: "Protected routes were failing in previous iterations"
+
+  - task: "Authentication Flow"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/App.js"
+    stuck_count: 2
+    priority: "critical"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "testing"
+        comment: "ProtectedRoute component failing to authenticate despite valid session"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 3
+  run_ui: true
+
+test_plan:
+  current_focus:
+    - "Theme Switcher Component"
+    - "Theme Context"
+    - "Drag and Drop in AppBuilder"
+    - "Component Editor Panel"
+    - "Authentication Flow"
+  stuck_tasks:
+    - "Authentication Flow"
+    - "Projects CRUD API"
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: |
+      Fork continuation - All drag-and-drop and theme switching features are implemented.
+      Priority testing needed for:
+      1. Theme switching between Dark and OLED Black modes
+      2. Drag-and-drop component reordering in AppBuilder
+      3. Real-time component editing
+      4. Authentication flow (known issue from previous iterations)
+      5. Project creation endpoint
+      
+      ThemeSwitcher is integrated in:
+      - Dashboard sidebar (user section)
+      - AppBuilder toolbar (desktop) and right sidebar
