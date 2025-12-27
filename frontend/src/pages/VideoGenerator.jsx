@@ -2,20 +2,23 @@ import { useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  Sparkles, ArrowLeft, Upload, Play, Pause, Download, Share2, 
-  Wand2, Clock, Zap, Globe, Film, Image, ChevronRight, 
+  Sparkles, ArrowLeft, Upload, Play, Download, 
+  Wand2, Clock, Zap, Globe, Film, Image, 
   Camera, Video, Layers, Star, Check, Crown, RefreshCw,
-  MousePointer, Type, Palette, Volume2, Settings, AlertCircle
+  Palette, Settings, AlertCircle
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Textarea } from "../components/ui/textarea";
 import { toast } from "sonner";
+import { useCredits, CREDIT_COSTS } from "../context/CreditsContext";
+import CreditsDisplay from "../components/CreditsDisplay";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const VideoGenerator = ({ user }) => {
   const navigate = useNavigate();
   const videoRef = useRef(null);
+  const { credits, useCredits: deductCredits, hasEnoughCredits, refreshCredits } = useCredits();
   const [uploadedImage, setUploadedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [imageBase64, setImageBase64] = useState(null);
@@ -30,9 +33,6 @@ const VideoGenerator = ({ user }) => {
   const [generationStatus, setGenerationStatus] = useState("");
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-
-  // Credits system
-  const [credits, setCredits] = useState({ used: 0, total: 1000, resetTime: "24h 00m" });
 
   const features = [
     { icon: <Globe className="w-5 h-5" />, title: "Browser-Based", desc: "No downloads needed" },
