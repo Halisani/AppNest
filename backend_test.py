@@ -2,7 +2,7 @@ import requests
 import sys
 from datetime import datetime
 
-class TemplateAPITester:
+class VideoGeneratorAPITester:
     def __init__(self, base_url="https://build-wizard-29.preview.emergentagent.com"):
         self.base_url = base_url
         self.tests_run = 0
