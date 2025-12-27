@@ -159,8 +159,15 @@ const VideoGenerator = ({ user }) => {
       clearInterval(progressInterval);
       clearInterval(statusInterval);
 
-      // Read response body once
-      const data = await response.json();
+      // Try to parse response - handle both JSON and non-JSON responses
+      let data;
+      const contentType = response.headers.get("content-type");
+      if (contentType && contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        const text = await response.text();
+        data = { detail: text || "Server error" };
+      }
 
       if (!response.ok) {
         // Handle specific error codes
@@ -181,7 +188,16 @@ const VideoGenerator = ({ user }) => {
           return;
         }
         
-        throw new Error(data.detail || "Video generation failed");
+        const errorMsg = data.detail || "Video generation failed";
+        if (errorMsg.includes("insufficient") || errorMsg.includes("balance") || errorMsg.includes("Budget")) {
+          toast.error("⚠️ Service temporarily unavailable. Please try again later.");
+        } else {
+          toast.error(errorMsg);
+        }
+        setGenerationProgress(0);
+        setGenerationStatus("");
+        setIsGenerating(false);
+        return;
       }
       
       if (data.success && data.video_base64) {
