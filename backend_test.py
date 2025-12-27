@@ -171,6 +171,49 @@ class VideoGeneratorAPITester:
             print(f"❌ Image accessibility test failed: {str(e)}")
             return False
 
+    def test_video_generation_endpoint_exists(self):
+        """Test if video generation endpoint exists (without actually generating)"""
+        print(f"\n🔍 Testing Video Generation Endpoint Existence...")
+        
+        # Test with minimal data to check if endpoint exists
+        test_data = {
+            "prompt": "test video",
+            "duration": 4,
+            "size": "1280x720",
+            "model": "sora-2"
+        }
+        
+        try:
+            url = f"{self.base_url}/api/ai/generate-video"
+            headers = {'Content-Type': 'application/json'}
+            
+            # We expect 401 (unauthorized) since we're not authenticated
+            # This confirms the endpoint exists and is protected
+            response = requests.post(url, json=test_data, headers=headers, timeout=10)
+            
+            self.tests_run += 1
+            
+            if response.status_code == 401:
+                self.tests_passed += 1
+                print(f"✅ Video generation endpoint exists and is protected (401 Unauthorized)")
+                return True
+            elif response.status_code == 422:
+                self.tests_passed += 1
+                print(f"✅ Video generation endpoint exists (422 Validation Error)")
+                return True
+            elif response.status_code == 500:
+                print(f"⚠️  Video generation endpoint exists but has server error (500)")
+                print(f"Response: {response.text[:200]}")
+                return False
+            else:
+                print(f"❌ Unexpected response: {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ Video generation endpoint test failed: {str(e)}")
+            return False
+
 def main():
     print("🚀 Starting Video Generator API Testing...")
     print("=" * 50)
