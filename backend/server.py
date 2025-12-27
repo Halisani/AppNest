@@ -539,9 +539,19 @@ async def generate_image(request: Request, data: GenerateImageRequest):
         else:
             raise HTTPException(status_code=500, detail="No image generated")
             
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.error(f"Image generation error: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        error_str = str(e)
+        logger.error(f"Image generation error: {error_str}")
+        
+        # Handle budget/balance errors
+        if "budget" in error_str.lower() or "exceeded" in error_str.lower() or "balance" in error_str.lower():
+            raise HTTPException(
+                status_code=402, 
+                detail="Service temporarily unavailable. Please try again later or contact support."
+            )
+        raise HTTPException(status_code=500, detail="Image generation failed. Please try again.")
 
 @api_router.post("/ai/edit-image")
 async def edit_image(request: Request, data: ImageEditRequest):
