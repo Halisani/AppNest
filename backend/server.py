@@ -241,7 +241,9 @@ async def create_project(request: Request, data: ProjectCreate):
     project_dict["updated_at"] = project_dict["updated_at"].isoformat()
     
     await db.projects.insert_one(project_dict)
-    return project_dict
+    # Re-fetch to exclude _id
+    created_project = await db.projects.find_one({"project_id": project_dict["project_id"]}, {"_id": 0})
+    return created_project
 
 @api_router.get("/projects/{project_id}")
 async def get_project(request: Request, project_id: str):
