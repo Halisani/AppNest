@@ -698,10 +698,10 @@ async def assistant_chat(request: Request, data: AssistantChatRequest):
     user = await require_auth(request)
     
     try:
-        from emergentintegrations.llm.anthropic import AnthropicChat, UserMessage, MessageRole
+        from emergentintegrations.llm.chat import LlmChat, UserMessage, MessageRole
         
         # Initialize chat with extended context
-        chat = AnthropicChat(
+        chat = LlmChat(
             api_key=os.environ['EMERGENT_LLM_KEY'],
             model="claude-sonnet-4-20250514",
             system_prompt=data.system_prompt or """You are NestAI, an exceptionally intelligent and helpful AI assistant built into AppNest. You excel at:
