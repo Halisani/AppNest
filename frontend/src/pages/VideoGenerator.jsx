@@ -110,6 +110,20 @@ const VideoGenerator = ({ user }) => {
       return;
     }
 
+    // Check credits first
+    const videoCost = CREDIT_COSTS.video_generation;
+    if (!hasEnoughCredits('video_generation')) {
+      toast.error(`Insufficient credits. Video generation requires ${videoCost} credits.`);
+      setShowUpgradeModal(true);
+      return;
+    }
+
+    // Deduct credits before starting
+    const success = await deductCredits('video_generation');
+    if (!success) {
+      return;
+    }
+
     setIsGenerating(true);
     setGenerationProgress(0);
     setGenerationStatus("Initializing Sora 2...");
