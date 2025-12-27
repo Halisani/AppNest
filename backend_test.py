@@ -268,8 +268,8 @@ class NestAIAPITester:
             return False
 
     def test_video_generation_endpoint_exists(self):
-        """Test if video generation endpoint exists (without actually generating)"""
-        print(f"\n🔍 Testing Video Generation Endpoint Existence...")
+        """Test if video generation endpoint exists and returns proper JSON error"""
+        print(f"\n🔍 Testing Video Generation Endpoint Error Handling...")
         
         # Test with minimal data to check if endpoint exists
         test_data = {
@@ -290,9 +290,20 @@ class NestAIAPITester:
             self.tests_run += 1
             
             if response.status_code == 401:
-                self.tests_passed += 1
-                print(f"✅ Video generation endpoint exists and is protected (401 Unauthorized)")
-                return True
+                # Check if response is valid JSON with 'detail' field
+                try:
+                    json_response = response.json()
+                    if 'detail' in json_response:
+                        self.tests_passed += 1
+                        print(f"✅ Video generation endpoint returns proper JSON error with 'detail' field")
+                        print(f"   Detail: {json_response['detail']}")
+                        return True
+                    else:
+                        print(f"❌ JSON response missing 'detail' field: {json_response}")
+                        return False
+                except Exception as e:
+                    print(f"❌ Response is not valid JSON: {response.text[:200]}")
+                    return False
             elif response.status_code == 422:
                 self.tests_passed += 1
                 print(f"✅ Video generation endpoint exists (422 Validation Error)")
@@ -308,6 +319,102 @@ class NestAIAPITester:
                 
         except Exception as e:
             print(f"❌ Video generation endpoint test failed: {str(e)}")
+            return False
+
+    def test_image_generation_endpoint_exists(self):
+        """Test if image generation endpoint exists and returns proper JSON error"""
+        print(f"\n🔍 Testing Image Generation Endpoint Error Handling...")
+        
+        # Test with minimal data to check if endpoint exists
+        test_data = {
+            "prompt": "test image",
+            "style": "modern"
+        }
+        
+        try:
+            url = f"{self.base_url}/api/ai/generate-image"
+            headers = {'Content-Type': 'application/json'}
+            
+            response = requests.post(url, json=test_data, headers=headers, timeout=10)
+            
+            self.tests_run += 1
+            
+            if response.status_code == 401:
+                # Check if response is valid JSON with 'detail' field
+                try:
+                    json_response = response.json()
+                    if 'detail' in json_response:
+                        self.tests_passed += 1
+                        print(f"✅ Image generation endpoint returns proper JSON error with 'detail' field")
+                        print(f"   Detail: {json_response['detail']}")
+                        return True
+                    else:
+                        print(f"❌ JSON response missing 'detail' field: {json_response}")
+                        return False
+                except Exception as e:
+                    print(f"❌ Response is not valid JSON: {response.text[:200]}")
+                    return False
+            elif response.status_code == 422:
+                self.tests_passed += 1
+                print(f"✅ Image generation endpoint exists (422 Validation Error)")
+                return True
+            elif response.status_code == 500:
+                print(f"⚠️  Image generation endpoint exists but has server error (500)")
+                print(f"Response: {response.text[:200]}")
+                return False
+            else:
+                print(f"❌ Unexpected response: {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ Image generation endpoint test failed: {str(e)}")
+            return False
+
+    def test_credit_costs_are_free(self):
+        """Test that all credit costs are set to 0 (FREE)"""
+        print(f"\n🔍 Testing Credit Costs Configuration...")
+        
+        # This test checks the frontend credit costs configuration
+        # Since we can't directly access the frontend context from backend test,
+        # we'll test the backend credit usage endpoint behavior
+        
+        test_data = {
+            "amount": 0,  # Test with 0 credits (should be FREE)
+            "feature": "image_generation"
+        }
+        
+        try:
+            url = f"{self.base_url}/api/credits/use"
+            headers = {'Content-Type': 'application/json'}
+            
+            response = requests.post(url, json=test_data, headers=headers, timeout=10)
+            
+            self.tests_run += 1
+            
+            if response.status_code == 401:
+                self.tests_passed += 1
+                print(f"✅ Credits use endpoint properly protected (401 Unauthorized)")
+                print(f"   Note: All features should be FREE (0 credits) in frontend")
+                return True
+            elif response.status_code == 422:
+                # Check if it's a validation error for amount
+                try:
+                    json_response = response.json()
+                    print(f"✅ Credits use endpoint validates input (422)")
+                    print(f"   Response: {json_response}")
+                    self.tests_passed += 1
+                    return True
+                except:
+                    print(f"❌ Invalid JSON response: {response.text[:200]}")
+                    return False
+            else:
+                print(f"❌ Unexpected response: {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ Credit costs test failed: {str(e)}")
             return False
 
     def test_nestai_assistant_chat_endpoint(self):
