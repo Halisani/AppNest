@@ -8,6 +8,7 @@ import AppBuilder from "./pages/AppBuilder";
 import Templates from "./pages/Templates";
 import Community from "./pages/Community";
 import ImageGenerator from "./pages/ImageGenerator";
+import VideoGenerator from "./pages/VideoGenerator";
 import Profile from "./pages/Profile";
 import SharedProject from "./pages/SharedProject";
 import "./App.css";
