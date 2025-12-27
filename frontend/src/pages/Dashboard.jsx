@@ -214,47 +214,48 @@ const Dashboard = ({ user }) => {
                 <Button
                   data-testid="create-app-btn"
                   className="btn-neon text-white w-full sm:w-auto"
-              >
-                <Plus className="w-5 h-5 mr-2" />
-                New App
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="glass-card border-white/10 max-w-md mx-4 sm:mx-auto">
-              <DialogHeader>
-                <DialogTitle className="font-heading text-xl sm:text-2xl text-white">Create New App</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 mt-4">
-                <div>
-                  <label className="block text-sm font-bold text-white/80 mb-2">App Name</label>
-                  <Input
-                    placeholder="My Awesome App"
-                    value={newProjectName}
-                    onChange={(e) => setNewProjectName(e.target.value)}
-                    data-testid="new-project-name"
-                    className="input-glass"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-bold text-white/80 mb-2">Description</label>
-                  <Input
-                    placeholder="What does your app do?"
-                    value={newProjectDesc}
-                    onChange={(e) => setNewProjectDesc(e.target.value)}
-                    data-testid="new-project-desc"
-                    className="input-glass"
-                  />
-                </div>
-                <Button
-                  onClick={createProject}
-                  disabled={isCreating}
-                  data-testid="confirm-create-btn"
-                  className="w-full btn-neon text-white"
                 >
-                  {isCreating ? "Creating..." : "Create App"}
+                  <Plus className="w-5 h-5 mr-2" />
+                  New App
                 </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
+              </DialogTrigger>
+              <DialogContent className="glass-card border-white/10 max-w-md mx-4 sm:mx-auto">
+                <DialogHeader>
+                  <DialogTitle className="font-heading text-xl sm:text-2xl text-white">Create New App</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 mt-4">
+                  <div>
+                    <label className="block text-sm font-bold text-white/80 mb-2">App Name</label>
+                    <Input
+                      placeholder="My Awesome App"
+                      value={newProjectName}
+                      onChange={(e) => setNewProjectName(e.target.value)}
+                      data-testid="new-project-name"
+                      className="input-glass"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-white/80 mb-2">Description</label>
+                    <Input
+                      placeholder="What does your app do?"
+                      value={newProjectDesc}
+                      onChange={(e) => setNewProjectDesc(e.target.value)}
+                      data-testid="new-project-desc"
+                      className="input-glass"
+                    />
+                  </div>
+                  <Button
+                    onClick={createProject}
+                    disabled={isCreating}
+                    data-testid="confirm-create-btn"
+                    className="w-full btn-neon text-white"
+                  >
+                    {isCreating ? "Creating..." : "Create App"}
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         {/* Quick actions */}
